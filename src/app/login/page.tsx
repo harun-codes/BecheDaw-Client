@@ -6,6 +6,31 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
+type UserRole = "admin" | "user" | "seller";
+
+type SessionUser = {
+  role?: UserRole;
+  sellerStatus?: string;
+};
+
+function getDashboardPath(user: SessionUser): string {
+  if (user.role === "admin") {
+    return "/dashboard/admin";
+  }
+
+  if (user.role === "user") {
+    return "/dashboard/user";
+  }
+
+  if (user.role === "seller") {
+    return user.sellerStatus === "approved"
+      ? "/dashboard/seller"
+      : "/dashboard/seller/pending";
+  }
+
+  return "/login";
+}
+
 export default function LoginPage() {
   const router = useRouter();
 
@@ -35,7 +60,8 @@ export default function LoginPage() {
     try {
       const { error: authError } = await authClient.signIn.email({
         email: email.trim().toLowerCase(),
-        password
+        password,
+        rememberMe: true
       });
 
       if (authError) {
@@ -43,7 +69,24 @@ export default function LoginPage() {
         return;
       }
 
-      router.replace("/");
+      const { data: sessionData, error: sessionError } =
+        await authClient.getSession();
+
+      if (sessionError || !sessionData?.user) {
+        setError("Unable to retrieve your authentication session.");
+        return;
+      }
+
+      const user = sessionData.user as typeof sessionData.user & SessionUser;
+
+      const destination = getDashboardPath(user);
+
+      if (destination === "/login") {
+        setError("Your account role could not be verified.");
+        return;
+      }
+
+      router.replace(destination);
       router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");
