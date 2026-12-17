@@ -57,6 +57,14 @@ type SellerDetailsResponse = {
   };
 };
 
+type ConfirmationDialog = {
+  title: string;
+  message: string;
+  confirmText: string;
+  tone: "danger" | "warning" | "success";
+  onConfirm: () => Promise<void>;
+};
+
 const formatDate = (date?: string) => {
   if (!date) return "N/A";
 
@@ -104,6 +112,28 @@ export default function AdminSellersPage() {
     useState<SellerDetailsResponse | null>(null);
 
   const [detailLoading, setDetailLoading] = useState(false);
+
+  const [confirmation, setConfirmation] =
+    useState<ConfirmationDialog | null>(null);
+  const [confirmationError, setConfirmationError] = useState("");
+  const [confirming, setConfirming] = useState(false);
+
+  useEffect(() => {
+    if (!confirmation || confirming) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setConfirmation(null);
+        setConfirmationError("");
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [confirmation, confirming]);
 
   const loadSellers = useCallback(async () => {
     setLoading(true);
@@ -195,23 +225,10 @@ export default function AdminSellersPage() {
       seller.isBanned,
   ).length;
 
-  const handleSellerStatus = async (
+  const updateSellerStatus = async (
     seller: Seller,
     status: "active" | "suspended" | "banned",
   ) => {
-    const actionName =
-      status === "active"
-        ? "activate"
-        : status === "suspended"
-          ? "suspend"
-          : "ban";
-
-    if (
-      !window.confirm(`Are you sure you want to ${actionName} ${seller.name}?`)
-    ) {
-      return;
-    }
-
     setBusyId(seller._id);
     setError("");
     setNotice("");
@@ -228,23 +245,48 @@ export default function AdminSellersPage() {
       setNotice(result.message || "Seller status updated successfully.");
 
       await loadSellers();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to update seller");
     } finally {
       setBusyId(null);
     }
   };
 
-  const handleApplicationReview = async (
+  const handleSellerStatus = (
+    seller: Seller,
+    status: "active" | "suspended" | "banned",
+  ) => {
+    const config: Omit<ConfirmationDialog, "onConfirm"> =
+      status === "banned"
+        ? {
+            title: "Ban Seller Account?",
+            message: `Are you sure you want to ban ${seller.name}? This will restrict the seller's access to the platform. You can reactivate the account later.`,
+            confirmText: "Yes, Ban Seller",
+            tone: "danger",
+          }
+        : status === "suspended"
+          ? {
+              title: "Suspend Seller Account?",
+              message: `Are you sure you want to suspend ${seller.name}? The seller's access will remain restricted until the account is reactivated.`,
+              confirmText: "Yes, Suspend",
+              tone: "warning",
+            }
+          : {
+              title: "Activate Seller Account?",
+              message: `Are you sure you want to reactivate ${seller.name}? This will restore the seller's approved account status.`,
+              confirmText: "Yes, Activate",
+              tone: "success",
+            };
+
+    setConfirmationError("");
+    setConfirmation({
+      ...config,
+      onConfirm: () => updateSellerStatus(seller, status),
+    });
+  };
+
+  const reviewApplication = async (
     application: Application,
     status: "approved" | "rejected",
   ) => {
-    if (
-      !window.confirm(`Are you sure you want to ${status} this application?`)
-    ) {
-      return;
-    }
-
     setBusyId(application._id);
     setError("");
     setNotice("");
@@ -262,12 +304,56 @@ export default function AdminSellersPage() {
 
       await loadApplications();
       await loadSellers();
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to review application",
-      );
     } finally {
       setBusyId(null);
+    }
+  };
+
+  const handleApplicationReview = (
+    application: Application,
+    status: "approved" | "rejected",
+  ) => {
+    const config: Omit<ConfirmationDialog, "onConfirm"> =
+      status === "approved"
+        ? {
+            title: "Approve Seller Application?",
+            message: `Are you sure you want to approve the seller application for ${application.businessName}?`,
+            confirmText: "Yes, Approve",
+            tone: "success",
+          }
+        : {
+            title: "Reject Seller Application?",
+            message: `Are you sure you want to reject the seller application for ${application.businessName}? This will mark the application as rejected.`,
+            confirmText: "Yes, Reject",
+            tone: "danger",
+          };
+
+    setConfirmationError("");
+    setConfirmation({
+      ...config,
+      onConfirm: () => reviewApplication(application, status),
+    });
+  };
+
+  const handleConfirmAction = async () => {
+    if (!confirmation || confirming) return;
+
+    const currentConfirmation = confirmation;
+
+    setConfirming(true);
+    setConfirmationError("");
+
+    try {
+      await currentConfirmation.onConfirm();
+      setConfirmation(null);
+    } catch (err) {
+      setConfirmationError(
+        err instanceof Error
+          ? err.message
+          : "The action could not be completed. Please try again.",
+      );
+    } finally {
+      setConfirming(false);
     }
   };
 
@@ -818,6 +904,94 @@ export default function AdminSellersPage() {
                     {selectedSeller.seller.businessDescription ||
                       "No business description available."}
                   </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {confirmation && (
+            <div
+              className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
+              onClick={(event) => {
+                if (event.target === event.currentTarget && !confirming) {
+                  setConfirmation(null);
+                  setConfirmationError("");
+                }
+              }}
+              role="presentation"
+            >
+              <div
+                className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="confirmation-title"
+                aria-describedby="confirmation-message"
+              >
+                <div className="p-6 sm:p-7">
+                  <div
+                    className={`mb-5 flex h-14 w-14 items-center justify-center rounded-full text-2xl font-bold ${
+                      confirmation.tone === "danger"
+                        ? "bg-red-100 text-red-600"
+                        : confirmation.tone === "warning"
+                          ? "bg-orange-100 text-orange-600"
+                          : "bg-green-100 text-green-700"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {confirmation.tone === "success" ? "✓" : "!"}
+                  </div>
+
+                  <h2
+                    id="confirmation-title"
+                    className="text-xl font-bold text-gray-900"
+                  >
+                    {confirmation.title}
+                  </h2>
+
+                  <p
+                    id="confirmation-message"
+                    className="mt-3 text-sm leading-6 text-gray-600"
+                  >
+                    {confirmation.message}
+                  </p>
+
+                  {confirmationError && (
+                    <div
+                      className="mt-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                      role="alert"
+                    >
+                      {confirmationError}
+                    </div>
+                  )}
+
+                  <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                    <button
+                      type="button"
+                      disabled={confirming}
+                      onClick={() => {
+                        setConfirmation(null);
+                        setConfirmationError("");
+                      }}
+                      className="rounded-lg border border-gray-300 bg-white px-5 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={confirming}
+                      onClick={() => void handleConfirmAction()}
+                      className={`rounded-lg px-5 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                        confirmation.tone === "danger"
+                          ? "bg-red-600 hover:bg-red-700"
+                          : confirmation.tone === "warning"
+                            ? "bg-orange-500 hover:bg-orange-600"
+                            : "bg-[#103f32] hover:bg-[#0b3026]"
+                      }`}
+                    >
+                      {confirming ? "Processing..." : confirmation.confirmText}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

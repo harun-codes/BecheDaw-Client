@@ -320,10 +320,20 @@ export default function RegisterPage() {
               </button>
             </form>
 
-            <p className="mt-7 text-center text-xs leading-6 text-gray-500">
-              By creating an account, you agree to use Bechedaw responsibly
-              and follow its marketplace policies.
-            </p>
+            
+            <div className="mt-8 text-center">
+              <p className="text-sm text-gray-500">
+                Already have an account?{" "}
+                <Link
+                  href="/login"
+                  className="font-semibold text-[#276b51] hover:underline"
+                >
+                  Log In
+                </Link>
+              </p>
+            </div>
+
+        
           </div>
         </section>
       </div>
