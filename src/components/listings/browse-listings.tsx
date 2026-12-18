@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -6,7 +5,7 @@ import {
   useEffect,
   useMemo,
   useState,
-  type FormEvent
+  type FormEvent,
 } from "react";
 import Link from "next/link";
 
@@ -57,12 +56,7 @@ type FilterState = {
   location: string;
 };
 
-type SortOption =
-  | "newest"
-  | "oldest"
-  | "price-low"
-  | "price-high"
-  | "popular";
+type SortOption = "newest" | "oldest" | "price-low" | "price-high" | "popular";
 
 type Pagination = {
   page: number;
@@ -92,7 +86,7 @@ const EMPTY_FILTERS: FilterState = {
   condition: "",
   minPrice: "",
   maxPrice: "",
-  location: ""
+  location: "",
 };
 
 const EMPTY_PAGINATION: Pagination = {
@@ -101,14 +95,14 @@ const EMPTY_PAGINATION: Pagination = {
   total: 0,
   totalPages: 0,
   hasNextPage: false,
-  hasPrevPage: false
+  hasPrevPage: false,
 };
 
 const CONDITIONS = [
   { value: "new", label: "Brand New" },
   { value: "like-new", label: "Like New" },
   { value: "used", label: "Used" },
-  { value: "refurbished", label: "Refurbished" }
+  { value: "refurbished", label: "Refurbished" },
 ];
 
 const SORT_OPTIONS: {
@@ -119,7 +113,7 @@ const SORT_OPTIONS: {
   { value: "oldest", label: "Oldest First" },
   { value: "price-low", label: "Price: Low to High" },
   { value: "price-high", label: "Price: High to Low" },
-  { value: "popular", label: "Most Popular" }
+  { value: "popular", label: "Most Popular" },
 ];
 
 const formatPrice = (price: number | string) => {
@@ -130,7 +124,7 @@ const formatPrice = (price: number | string) => {
   return new Intl.NumberFormat("en-BD", {
     style: "currency",
     currency: "BDT",
-    maximumFractionDigits: 0
+    maximumFractionDigits: 0,
   }).format(amount);
 };
 
@@ -140,9 +134,9 @@ const getImageUrl = (image?: ListingImage) => {
 };
 
 const getConditionLabel = (condition?: string) => {
-  return CONDITIONS.find(
-    (item) => item.value === condition
-  )?.label ?? "Pre-owned";
+  return (
+    CONDITIONS.find((item) => item.value === condition)?.label ?? "Pre-owned"
+  );
 };
 
 function SearchIcon({ className = "h-5 w-5" }: { className?: string }) {
@@ -218,7 +212,13 @@ function EyeIcon() {
 
 function ChevronLeft() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      className="h-4 w-4"
+    >
       <path d="m15 18-6-6 6-6" />
     </svg>
   );
@@ -226,7 +226,13 @@ function ChevronLeft() {
 
 function ChevronRight() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      className="h-4 w-4"
+    >
       <path d="m9 18 6-6-6-6" />
     </svg>
   );
@@ -244,7 +250,6 @@ function ListingCard({ listing }: { listing: Listing }) {
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#075e46]/30 hover:shadow-xl hover:shadow-[#075e46]/10">
-
       <Link
         href={`/listings/${listing._id}`}
         aria-label={`View ${listing.title}`}
@@ -277,13 +282,10 @@ function ListingCard({ listing }: { listing: Listing }) {
         <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-bold text-[#075e46] shadow-sm">
           {getConditionLabel(listing.condition)}
         </span>
-
       </Link>
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">
-
         <div className="flex items-center justify-between gap-2">
-
           <span className="truncate text-xs font-semibold text-[#075e46]">
             {listing.category?.name ?? "Other"}
           </span>
@@ -291,7 +293,6 @@ function ListingCard({ listing }: { listing: Listing }) {
           <span className="shrink-0 text-base font-extrabold text-[#075e46] sm:text-lg">
             {formatPrice(listing.price)}
           </span>
-
         </div>
 
         <Link href={`/listings/${listing._id}`} className="mt-3">
@@ -301,12 +302,10 @@ function ListingCard({ listing }: { listing: Listing }) {
         </Link>
 
         <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-gray-600">
-          {listing.description?.trim() ||
-            "Discover more about this product."}
+          {listing.description?.trim() || "Discover more about this product."}
         </p>
 
         <div className="mt-4 flex items-center justify-between gap-2 text-xs text-gray-500">
-
           <span className="flex min-w-0 items-center gap-1.5 truncate">
             <MapPinIcon />
             <span className="truncate">
@@ -318,13 +317,10 @@ function ListingCard({ listing }: { listing: Listing }) {
             <EyeIcon />
             {listing.views ?? 0}
           </span>
-
         </div>
 
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-gray-100 pt-4">
-
           <div className="flex min-w-0 items-center gap-2">
-
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e8fff2] text-xs font-bold text-[#075e46]">
               {sellerName.charAt(0).toUpperCase()}
             </div>
@@ -332,7 +328,6 @@ function ListingCard({ listing }: { listing: Listing }) {
             <span className="truncate text-xs font-medium text-gray-600">
               {sellerName}
             </span>
-
           </div>
 
           <Link
@@ -342,9 +337,7 @@ function ListingCard({ listing }: { listing: Listing }) {
             View Details
             <ChevronRight />
           </Link>
-
         </div>
-
       </div>
     </article>
   );
@@ -376,16 +369,14 @@ function ListingSkeleton() {
 
 function FilterSection({
   title,
-  children
+  children,
 }: {
   title: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="border-b border-gray-100 py-5 last:border-0">
-      <h3 className="mb-3 text-sm font-bold text-gray-900">
-        {title}
-      </h3>
+      <h3 className="mb-3 text-sm font-bold text-gray-900">{title}</h3>
       {children}
     </div>
   );
@@ -393,7 +384,7 @@ function FilterSection({
 
 export default function BrowseListings({
   initialSearch = "",
-  initialCategoryId = ""
+  initialCategoryId = "",
 }: {
   initialSearch?: string;
   initialCategoryId?: string;
@@ -406,19 +397,18 @@ export default function BrowseListings({
 
   const [draftFilters, setDraftFilters] = useState<FilterState>({
     ...EMPTY_FILTERS,
-    categoryId: initialCategoryId
+    categoryId: initialCategoryId,
   });
 
   const [appliedFilters, setAppliedFilters] = useState<FilterState>({
     ...EMPTY_FILTERS,
-    categoryId: initialCategoryId
+    categoryId: initialCategoryId,
   });
 
   const [sort, setSort] = useState<SortOption>("newest");
   const [page, setPage] = useState(1);
 
-  const [pagination, setPagination] =
-    useState<Pagination>(EMPTY_PAGINATION);
+  const [pagination, setPagination] = useState<Pagination>(EMPTY_PAGINATION);
 
   const [loading, setLoading] = useState(true);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
@@ -430,13 +420,10 @@ export default function BrowseListings({
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
-  const updateDraftFilter = (
-    key: keyof FilterState,
-    value: string
-  ) => {
+  const updateDraftFilter = (key: keyof FilterState, value: string) => {
     setDraftFilters((current) => ({
       ...current,
-      [key]: value
+      [key]: value,
     }));
   };
 
@@ -445,42 +432,33 @@ export default function BrowseListings({
     setCategoriesError("");
 
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/categories`,
-        {
-          method: "GET",
-          cache: "no-store",
-          signal,
-          headers: {
-            Accept: "application/json"
-          }
-        }
-      );
+      const response = await fetch(`${API_BASE_URL}/categories`, {
+        method: "GET",
+        cache: "no-store",
+        signal,
+        headers: {
+          Accept: "application/json",
+        },
+      });
 
-      const result = await response.json().catch(() => null) as
-        | CategoriesResponse
-        | null;
+      const result = (await response
+        .json()
+        .catch(() => null)) as CategoriesResponse | null;
 
       if (!response.ok || !result?.success) {
-        throw new Error(
-          result?.message || "Unable to load categories."
-        );
+        throw new Error(result?.message || "Unable to load categories.");
       }
 
       setCategories(
         Array.isArray(result.categories)
-          ? result.categories.filter(
-              (category) => category.isActive !== false
-            )
-          : []
+          ? result.categories.filter((category) => category.isActive !== false)
+          : [],
       );
     } catch (err) {
       if (signal.aborted) return;
 
       setCategoriesError(
-        err instanceof Error
-          ? err.message
-          : "Unable to load categories."
+        err instanceof Error ? err.message : "Unable to load categories.",
       );
     } finally {
       if (!signal.aborted) {
@@ -543,33 +521,29 @@ export default function BrowseListings({
             cache: "no-store",
             signal: controller.signal,
             headers: {
-              Accept: "application/json"
-            }
-          }
+              Accept: "application/json",
+            },
+          },
         );
 
-        const result = await response.json().catch(() => null) as
-          | ListingsResponse
-          | null;
+        const result = (await response
+          .json()
+          .catch(() => null)) as ListingsResponse | null;
 
         if (!response.ok || !result?.success) {
           throw new Error(
-            result?.message || "Unable to load marketplace listings."
+            result?.message || "Unable to load marketplace listings.",
           );
         }
 
-        setListings(
-          Array.isArray(result.listings)
-            ? result.listings
-            : []
-        );
+        setListings(Array.isArray(result.listings) ? result.listings : []);
 
         setPagination(
           result.pagination ?? {
             ...EMPTY_PAGINATION,
             page,
-            total: result.count ?? 0
-          }
+            total: result.count ?? 0,
+          },
         );
       } catch (err) {
         if (controller.signal.aborted) return;
@@ -577,7 +551,7 @@ export default function BrowseListings({
         setError(
           err instanceof Error
             ? err.message
-            : "Something went wrong while loading listings."
+            : "Something went wrong while loading listings.",
         );
 
         setListings([]);
@@ -592,13 +566,7 @@ export default function BrowseListings({
     void loadListings();
 
     return () => controller.abort();
-  }, [
-    appliedSearch,
-    appliedFilters,
-    sort,
-    page,
-    reloadKey
-  ]);
+  }, [appliedSearch, appliedFilters, sort, page, reloadKey]);
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -607,9 +575,7 @@ export default function BrowseListings({
     setPage(1);
   };
 
-  const handleApplyFilters = (
-    event: FormEvent<HTMLFormElement>
-  ) => {
+  const handleApplyFilters = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const min = draftFilters.minPrice.trim()
@@ -628,14 +594,8 @@ export default function BrowseListings({
       return;
     }
 
-    if (
-      min !== undefined &&
-      max !== undefined &&
-      min > max
-    ) {
-      setFilterError(
-        "Minimum price cannot be greater than maximum price."
-      );
+    if (min !== undefined && max !== undefined && min > max) {
+      setFilterError("Minimum price cannot be greater than maximum price.");
       return;
     }
 
@@ -665,7 +625,7 @@ export default function BrowseListings({
     appliedFilters.minPrice ||
     appliedFilters.maxPrice ||
     appliedFilters.location ||
-    sort !== "newest"
+    sort !== "newest",
   );
 
   const pageNumbers = useMemo(() => {
@@ -673,64 +633,42 @@ export default function BrowseListings({
 
     if (totalPages <= 0) return [];
 
-    const start = Math.max(
-      1,
-      Math.min(page - 2, totalPages - 4)
-    );
+    const start = Math.max(1, Math.min(page - 2, totalPages - 4));
 
     const end = Math.min(totalPages, start + 4);
 
-    return Array.from(
-      { length: end - start + 1 },
-      (_, index) => start + index
-    );
+    return Array.from({ length: end - start + 1 }, (_, index) => start + index);
   }, [page, pagination.totalPages]);
 
-  const showingFrom =
-    pagination.total === 0
-      ? 0
-      : (page - 1) * PAGE_SIZE + 1;
+  const showingFrom = pagination.total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
 
-  const showingTo = Math.min(
-    page * PAGE_SIZE,
-    pagination.total
-  );
+  const showingTo = Math.min(page * PAGE_SIZE, pagination.total);
 
   return (
     <main className="min-h-screen bg-[#f7faf8]">
-
       <section className="border-b border-[#e2eee7] bg-[#f0f8f3]">
-
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-
           <div className="max-w-3xl">
-
             <span className="inline-flex items-center gap-2 rounded-full border border-[#cce8da] bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#075e46]">
               <span className="h-2 w-2 rounded-full bg-[#075e46]" />
               Bechedaw Marketplace
             </span>
 
             <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl lg:text-5xl">
-              Discover Something{" "}
-              <span className="text-[#075e46]">
-                Great.
-              </span>
+              Discover Something <span className="text-[#075e46]">Great.</span>
             </h1>
 
             <p className="mt-4 max-w-2xl text-sm leading-7 text-gray-600 sm:text-base">
-              Explore quality pre-owned products, compare prices
-              and discover great deals from your community.
+              Explore quality pre-owned products, compare prices and discover
+              great deals from your community.
             </p>
-
           </div>
 
           <form
             onSubmit={handleSearch}
             className="mt-8 flex max-w-3xl flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-2 shadow-sm sm:flex-row"
           >
-
             <div className="flex min-w-0 flex-1 items-center gap-3 px-3">
-
               <SearchIcon className="h-5 w-5 shrink-0 text-[#075e46]" />
 
               <input
@@ -741,7 +679,6 @@ export default function BrowseListings({
                 aria-label="Search listings"
                 className="h-11 w-full bg-transparent text-sm text-gray-800 outline-none placeholder:text-gray-400"
               />
-
             </div>
 
             <button
@@ -751,17 +688,12 @@ export default function BrowseListings({
               <SearchIcon className="h-4 w-4" />
               Search Listings
             </button>
-
           </form>
-
         </div>
-
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-
           <div>
             <h2 className="text-2xl font-extrabold text-gray-900">
               Browse Listings
@@ -773,7 +705,6 @@ export default function BrowseListings({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-
             <button
               type="button"
               onClick={() => setMobileFiltersOpen((current) => !current)}
@@ -786,7 +717,6 @@ export default function BrowseListings({
 
             <label className="flex h-10 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-500">
               Sort by
-
               <select
                 value={sort}
                 onChange={(event) => {
@@ -803,23 +733,15 @@ export default function BrowseListings({
                 ))}
               </select>
             </label>
-
           </div>
-
         </div>
 
         <div className="grid items-start gap-7 lg:grid-cols-[270px_minmax(0,1fr)]">
-
           <aside
-            className={`${
-              mobileFiltersOpen ? "block" : "hidden lg:block"
-            }`}
+            className={`${mobileFiltersOpen ? "block" : "hidden lg:block"}`}
           >
-
             <div className="rounded-2xl border border-gray-200 bg-white p-5">
-
               <div className="flex items-center justify-between border-b border-gray-100 pb-4">
-
                 <h3 className="text-base font-extrabold text-gray-900">
                   Filters
                 </h3>
@@ -831,13 +753,10 @@ export default function BrowseListings({
                 >
                   Reset All
                 </button>
-
               </div>
 
               <form onSubmit={handleApplyFilters}>
-
                 <FilterSection title="Category">
-
                   <select
                     value={draftFilters.categoryId}
                     onChange={(event) =>
@@ -848,10 +767,7 @@ export default function BrowseListings({
                     <option value="">All Categories</option>
 
                     {categories.map((category) => (
-                      <option
-                        key={category._id}
-                        value={category._id}
-                      >
+                      <option key={category._id} value={category._id}>
                         {category.name}
                       </option>
                     ))}
@@ -868,13 +784,10 @@ export default function BrowseListings({
                       {categoriesError}
                     </p>
                   )}
-
                 </FilterSection>
 
                 <FilterSection title="Price Range">
-
                   <div className="grid grid-cols-2 gap-3">
-
                     <div>
                       <label className="mb-2 block text-xs font-medium text-gray-500">
                         Minimum (৳)
@@ -888,7 +801,7 @@ export default function BrowseListings({
                           updateDraftFilter("minPrice", event.target.value)
                         }
                         placeholder="Min"
-                        className="h-10 w-full min-w-0 rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-[#075e46]"
+                        className="h-10 w-full min-w-0 rounded-xl border border-gray-200 px-3 text-sm text-gray-800 placeholder:text-gray-600 placeholder:opacity-100 outline-none focus:border-[#075e46]"
                       />
                     </div>
 
@@ -905,18 +818,14 @@ export default function BrowseListings({
                           updateDraftFilter("maxPrice", event.target.value)
                         }
                         placeholder="Max"
-                        className="h-10 w-full min-w-0 rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-[#075e46]"
+                        className="h-10 w-full min-w-0 rounded-xl border border-gray-200 px-3 text-sm text-gray-800 placeholder:text-gray-600 placeholder:opacity-100 outline-none focus:border-[#075e46]"
                       />
                     </div>
-
                   </div>
-
                 </FilterSection>
 
                 <FilterSection title="Product Condition">
-
                   <div className="space-y-3">
-
                     {CONDITIONS.map((condition) => (
                       <label
                         key={condition.value}
@@ -926,9 +835,7 @@ export default function BrowseListings({
                           type="radio"
                           name="condition"
                           value={condition.value}
-                          checked={
-                            draftFilters.condition === condition.value
-                          }
+                          checked={draftFilters.condition === condition.value}
                           onChange={(event) =>
                             updateDraftFilter("condition", event.target.value)
                           }
@@ -945,23 +852,16 @@ export default function BrowseListings({
                         name="condition"
                         value=""
                         checked={!draftFilters.condition}
-                        onChange={() =>
-                          updateDraftFilter("condition", "")
-                        }
+                        onChange={() => updateDraftFilter("condition", "")}
                         className="h-4 w-4 accent-[#075e46]"
                       />
-
                       All Conditions
                     </label>
-
                   </div>
-
                 </FilterSection>
 
                 <FilterSection title="Location">
-
                   <div className="relative">
-
                     <MapPinIcon />
 
                     <input
@@ -972,11 +872,9 @@ export default function BrowseListings({
                       }
                       placeholder="Enter city or area"
                       maxLength={100}
-                      className="h-11 w-full rounded-xl border border-gray-200 pl-10 pr-3 text-sm outline-none transition focus:border-[#075e46]"
+                      className="h-11 w-full rounded-xl border border-gray-200 pl-10 pr-3 text-sm text-gray-800 placeholder:text-gray-600 placeholder:opacity-100 outline-none transition focus:border-[#075e46]"
                     />
-
                   </div>
-
                 </FilterSection>
 
                 {filterError && (
@@ -991,17 +889,12 @@ export default function BrowseListings({
                 >
                   Apply Filters
                 </button>
-
               </form>
-
             </div>
-
           </aside>
 
           <div className="min-w-0">
-
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-
               <p className="text-sm text-gray-600">
                 {loading ? (
                   "Finding products..."
@@ -1029,7 +922,6 @@ export default function BrowseListings({
                   Clear all filters
                 </button>
               )}
-
             </div>
 
             {error && (
@@ -1037,14 +929,11 @@ export default function BrowseListings({
                 role="alert"
                 className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center"
               >
-
                 <h3 className="text-lg font-bold text-red-800">
                   Unable to Load Listings
                 </h3>
 
-                <p className="mt-2 text-sm leading-6 text-red-700">
-                  {error}
-                </p>
+                <p className="mt-2 text-sm leading-6 text-red-700">{error}</p>
 
                 <button
                   type="button"
@@ -1053,7 +942,6 @@ export default function BrowseListings({
                 >
                   Try Again
                 </button>
-
               </div>
             )}
 
@@ -1067,7 +955,6 @@ export default function BrowseListings({
 
             {!error && !loading && listings.length === 0 && (
               <div className="rounded-2xl border border-dashed border-[#b9ddce] bg-white px-5 py-16 text-center">
-
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#e8fff2] text-[#075e46]">
                   <svg
                     viewBox="0 0 24 24"
@@ -1086,8 +973,8 @@ export default function BrowseListings({
                 </h3>
 
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-600">
-                  We could not find products matching your search.
-                  Try changing your filters or search terms.
+                  We could not find products matching your search. Try changing
+                  your filters or search terms.
                 </p>
 
                 <button
@@ -1097,25 +984,19 @@ export default function BrowseListings({
                 >
                   Clear Filters
                 </button>
-
               </div>
             )}
 
             {!error && !loading && listings.length > 0 && (
               <>
-
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
                   {listings.map((listing) => (
-                    <ListingCard
-                      key={listing._id}
-                      listing={listing}
-                    />
+                    <ListingCard key={listing._id} listing={listing} />
                   ))}
                 </div>
 
                 {pagination.totalPages > 1 && (
                   <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
-
                     <button
                       type="button"
                       disabled={!pagination.hasPrevPage}
@@ -1137,9 +1018,7 @@ export default function BrowseListings({
                           setPage(pageNumber);
                           window.scrollTo({ top: 0, behavior: "smooth" });
                         }}
-                        aria-current={
-                          page === pageNumber ? "page" : undefined
-                        }
+                        aria-current={page === pageNumber ? "page" : undefined}
                         className={`h-10 min-w-10 rounded-xl px-3 text-sm font-bold transition ${
                           page === pageNumber
                             ? "bg-[#075e46] text-white shadow-md"
@@ -1162,23 +1041,17 @@ export default function BrowseListings({
                       <span className="hidden sm:inline">Next</span>
                       <ChevronRight />
                     </button>
-
                   </div>
                 )}
 
                 <p className="mt-4 text-center text-xs text-gray-400">
                   Page {page} of {pagination.totalPages}
                 </p>
-
               </>
             )}
-
           </div>
-
         </div>
-
       </section>
-
     </main>
   );
 }
