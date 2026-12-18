@@ -1,8 +1,9 @@
+
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { RoleGuard } from "@/components/auth/role-guard";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -34,48 +35,62 @@ const navigationItems: NavigationItem[] = [
   {
     label: "Overview",
     href: "/dashboard/admin",
-    icon: "overview",
+    icon: "overview"
   },
   {
     label: "Manage Users",
     href: "/dashboard/admin/users",
-    icon: "users",
+    icon: "users"
   },
   {
     label: "Manage Sellers",
     href: "/dashboard/admin/sellers",
-    icon: "sellers",
+    icon: "sellers"
   },
   {
     label: "Manage Listings",
     href: "/dashboard/admin/listings",
-    icon: "listings",
+    icon: "listings"
   },
   {
     label: "Manage Categories",
     href: "/dashboard/admin/categories",
-    icon: "categories",
+    icon: "categories"
   },
   {
     label: "Manage Orders",
     href: "/dashboard/admin/orders",
-    icon: "orders",
+    icon: "orders"
   },
   {
     label: "Manage Transactions",
     href: "/dashboard/admin/transactions",
-    icon: "transactions",
+    icon: "transactions"
   },
   {
     label: "Manage Reviews",
     href: "/dashboard/admin/reviews",
-    icon: "reviews",
-  },
+    icon: "reviews"
+  }
 ];
+
+function isNavigationItemActive(
+  pathname: string,
+  href: string
+): boolean {
+  if (href === "/dashboard/admin") {
+    return pathname === href;
+  }
+
+  return (
+    pathname === href ||
+    pathname.startsWith(`${href}/`)
+  );
+}
 
 function AdminIcon({
   name,
-  className = "h-5 w-5",
+  className = "h-5 w-5"
 }: {
   name: IconName;
   className?: string;
@@ -179,19 +194,11 @@ function AdminIcon({
 
 function SidebarContent({
   pathname,
-  onNavigate,
+  onNavigate
 }: {
   pathname: string;
   onNavigate: () => void;
 }) {
-  const isActive = (href: string) => {
-    if (href === "/dashboard/admin") {
-      return pathname === href;
-    }
-
-    return pathname === href || pathname.startsWith(`${href}/`);
-  };
-
   return (
     <div className="flex h-full flex-col bg-[#075e46] text-white">
       <div className="flex h-20 shrink-0 items-center gap-3 border-b border-white/10 px-6">
@@ -216,9 +223,15 @@ function SidebarContent({
         </p>
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto px-4 pb-5">
+      <nav
+        aria-label="Admin navigation"
+        className="flex-1 space-y-1 overflow-y-auto px-4 pb-5"
+      >
         {navigationItems.map((item) => {
-          const active = isActive(item.href);
+          const active = isNavigationItemActive(
+            pathname,
+            item.href
+          );
 
           return (
             <Link
@@ -277,38 +290,74 @@ function SidebarContent({
 }
 
 function AdminDashboardShell({
-  children,
+  children
 }: {
   children: ReactNode;
 }) {
   const pathname = usePathname() ?? "/dashboard/admin";
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  const [mobileSidebarOpen, setMobileSidebarOpen] =
+    useState(false);
 
   const { data } = useAuth();
 
   const profile = data?.user as AdminProfile | undefined;
 
-  const adminName = profile?.name?.trim() || "Administrator";
-  const adminEmail = profile?.email || "Admin Account";
-  const adminInitial = adminName.charAt(0).toUpperCase();
+  const adminName =
+    profile?.name?.trim() || "Administrator";
 
-  const activeItem = navigationItems.find((item) => {
-    if (item.href === "/dashboard/admin") {
-      return pathname === item.href;
+  const adminEmail =
+    profile?.email || "Admin Account";
+
+  const adminInitial =
+    adminName.charAt(0).toUpperCase();
+
+  const activeItem = navigationItems.find((item) =>
+    isNavigationItemActive(pathname, item.href)
+  );
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMobileSidebarOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileSidebarOpen) {
+      return;
     }
 
-    return (
-      pathname === item.href ||
-      pathname.startsWith(`${item.href}/`)
-    );
-  });
+    const previousOverflow = document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileSidebarOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+
+      window.removeEventListener(
+        "keydown",
+        handleKeyDown
+      );
+    };
+  }, [mobileSidebarOpen]);
+
+  const closeMobileSidebar = () => {
+    setMobileSidebarOpen(false);
+  };
 
   return (
     <div className="flex min-h-screen bg-[#f5f7f5]">
       <aside className="sticky top-0 hidden h-screen w-[270px] shrink-0 lg:block">
         <SidebarContent
           pathname={pathname}
-          onNavigate={() => setMobileSidebarOpen(false)}
+          onNavigate={closeMobileSidebar}
         />
       </aside>
 
@@ -316,25 +365,31 @@ function AdminDashboardShell({
         <>
           <button
             type="button"
-            aria-label="Close navigation"
-            onClick={() => setMobileSidebarOpen(false)}
-            className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+            aria-label="Close navigation overlay"
+            onClick={closeMobileSidebar}
+            className="fixed inset-0 z-40 cursor-default bg-black/50 lg:hidden"
           />
 
-          <aside className="fixed inset-y-0 left-0 z-50 w-[280px] shadow-2xl lg:hidden">
+          <aside
+            id="admin-mobile-sidebar"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Admin navigation"
+            className="fixed inset-y-0 left-0 z-50 w-[280px] shadow-2xl lg:hidden"
+          >
             <div className="relative h-full">
               <button
                 type="button"
                 aria-label="Close sidebar"
-                onClick={() => setMobileSidebarOpen(false)}
-                className="absolute right-3 top-5 z-10 rounded-lg p-2 text-white transition hover:bg-white/10"
+                onClick={closeMobileSidebar}
+                className="absolute right-3 top-5 z-10 rounded-lg p-2 text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <AdminIcon name="close" />
               </button>
 
               <SidebarContent
                 pathname={pathname}
-                onNavigate={() => setMobileSidebarOpen(false)}
+                onNavigate={closeMobileSidebar}
               />
             </div>
           </aside>
@@ -347,8 +402,9 @@ function AdminDashboardShell({
             type="button"
             aria-label="Open navigation"
             aria-expanded={mobileSidebarOpen}
+            aria-controls="admin-mobile-sidebar"
             onClick={() => setMobileSidebarOpen(true)}
-            className="mr-3 rounded-lg border border-gray-200 p-2 text-gray-700 transition hover:bg-gray-100 lg:hidden"
+            className="mr-3 rounded-lg border border-gray-200 p-2 text-gray-700 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#075e46] lg:hidden"
           >
             <AdminIcon name="menu" />
           </button>
@@ -405,7 +461,7 @@ function AdminDashboardShell({
 }
 
 export default function AdminLayout({
-  children,
+  children
 }: {
   children: ReactNode;
 }) {
