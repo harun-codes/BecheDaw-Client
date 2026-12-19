@@ -14,7 +14,7 @@ import {
   formatDate,
   primaryButton,
   secondaryButton,
-  fieldClass
+  fieldClass,
 } from "@/components/buyer/buyer-ui";
 
 type SellerListing = Listing & {
@@ -35,8 +35,7 @@ type ListingsResponse = {
 };
 
 export default function MyListingsPage() {
-  const [data, setData] =
-    useState<ListingsResponse | null>(null);
+  const [data, setData] = useState<ListingsResponse | null>(null);
 
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
@@ -54,12 +53,12 @@ export default function MyListingsPage() {
         const params = new URLSearchParams({
           search: query,
           status,
-          page: String(page)
+          page: String(page),
         });
 
         const result = await apiRequest<ListingsResponse>(
           `/seller/listings?${params}`,
-          { signal: controller.signal }
+          { signal: controller.signal },
         );
 
         if (controller.signal.aborted) return;
@@ -73,9 +72,7 @@ export default function MyListingsPage() {
       } catch (err) {
         if (!controller.signal.aborted) {
           setError(
-            err instanceof Error
-              ? err.message
-              : "Unable to load listings"
+            err instanceof Error ? err.message : "Unable to load listings",
           );
         }
       } finally {
@@ -111,8 +108,7 @@ export default function MyListingsPage() {
         </h2>
 
         <p className="mt-3 text-sm leading-7 text-emerald-50/80">
-          Manage your marketplace products and monitor
-          listing performance.
+          Manage your marketplace products and monitor listing performance.
         </p>
       </section>
 
@@ -124,9 +120,8 @@ export default function MyListingsPage() {
             </h3>
 
             <p className="mt-1 text-sm text-slate-500">
-              {loading || error
-                ? "—"
-                : data?.pagination.total ?? 0} listings found
+              {loading || error ? "—" : (data?.pagination.total ?? 0)} listings
+              found
             </p>
           </div>
 
@@ -138,6 +133,12 @@ export default function MyListingsPage() {
           >
             Refresh
           </button>
+          <Link
+            href="/dashboard/seller/listings/create"
+            className={primaryButton}
+          >
+            + Add New Listing
+          </Link>
         </div>
 
         <form
@@ -168,14 +169,13 @@ export default function MyListingsPage() {
             }}
             className={`${fieldClass} capitalize`}
           >
-            {[
-              "all", "active", "pending",
-              "rejected", "sold", "removed"
-            ].map((item) => (
-              <option key={item} value={item}>
-                {item === "all" ? "All Statuses" : item}
-              </option>
-            ))}
+            {["all", "active", "pending", "rejected", "sold", "removed"].map(
+              (item) => (
+                <option key={item} value={item}>
+                  {item === "all" ? "All Statuses" : item}
+                </option>
+              ),
+            )}
           </select>
 
           <button type="submit" className={primaryButton}>
@@ -206,8 +206,13 @@ export default function MyListingsPage() {
                 <thead className="bg-[#f7faf8] text-xs uppercase tracking-wide text-slate-500">
                   <tr>
                     {[
-                      "Product", "Category", "Price",
-                      "Status", "Views", "Created", "Action"
+                      "Product",
+                      "Category",
+                      "Price",
+                      "Status",
+                      "Views",
+                      "Created",
+                      "Action",
                     ].map((label) => (
                       <th key={label} className="px-5 py-4">
                         {label}
