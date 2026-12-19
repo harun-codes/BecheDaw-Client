@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import WishlistButton from "@/components/listings/wishlist-button";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api"
@@ -663,6 +664,7 @@ function ListingDetailsContent({ listingId }: { listingId: string }) {
                   <Icon name="shopping-bag" className="h-5 w-5" />
                   {isSold ? "Sold Out" : "Buy Now"}
                 </button>
+                <WishlistButton listingId={listing._id} />
 
                 <p className="mt-3 text-center text-xs leading-5 text-gray-400">
                   Secure checkout will be connected in the next development step.

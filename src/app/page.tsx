@@ -1,15 +1,33 @@
+
 import HeroSection from "@/components/home/hero-section";
 import CategoryShowcase from "@/components/home/category-showcase";
-// import FeaturedListings from "@/components/home/featured-listings";
-// import AboutSection from "@/components/home/about-section";
+
+import {
+  FeaturedListings,
+  HowItWorksSection,
+  WhyChooseSection,
+  TestimonialsSection,
+  SellCTASection
+} from "@/components/home/marketplace-sections";
 
 export default function Home() {
   return (
     <main className="min-h-screen bg-white">
+
       <HeroSection />
+
+      <FeaturedListings />
+
       <CategoryShowcase />
-      {/* <FeaturedListings /> */}
-      {/* <AboutSection /> */}
+
+      <HowItWorksSection />
+
+      <WhyChooseSection />
+
+      <TestimonialsSection />
+
+      <SellCTASection />
+
     </main>
   );
 }
