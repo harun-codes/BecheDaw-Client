@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import { useState } from "react";
 
@@ -59,7 +58,7 @@ export const fieldClass =
 
 export function money(value?: number) {
   return `BDT ${new Intl.NumberFormat("en-BD", {
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   }).format(Number(value) || 0)}`;
 }
 
@@ -73,13 +72,13 @@ export function formatDate(value?: string) {
     : date.toLocaleDateString("en-GB", {
         day: "2-digit",
         month: "short",
-        year: "numeric"
+        year: "numeric",
       });
 }
 
 export function ProductImage({
   listing,
-  className = "h-16 w-16"
+  className = "h-16 w-16",
 }: {
   listing?: Listing;
   className?: string;
@@ -87,8 +86,7 @@ export function ProductImage({
   const [failed, setFailed] = useState(false);
   const image = listing?.images?.[0];
 
-  const url =
-    typeof image === "string" ? image : image?.url;
+  const url = typeof image === "string" ? image : image?.url;
 
   return (
     <div className={`overflow-hidden rounded-xl bg-[#e8fff2] ${className}`}>
@@ -112,6 +110,11 @@ export function StatusBadge({ status }: { status?: string }) {
   const value = status || "unknown";
 
   const styles: Record<string, string> = {
+    active: "bg-emerald-100 text-emerald-800",
+    approved: "bg-emerald-100 text-emerald-800",
+    sold: "bg-blue-100 text-blue-800",
+    rejected: "bg-red-100 text-red-800",
+    removed: "bg-red-100 text-red-800",
     paid: "bg-emerald-100 text-emerald-800",
     delivered: "bg-emerald-100 text-emerald-800",
     confirmed: "bg-blue-100 text-blue-800",
@@ -120,13 +123,15 @@ export function StatusBadge({ status }: { status?: string }) {
     unpaid: "bg-amber-100 text-amber-800",
     cancelled: "bg-red-100 text-red-800",
     failed: "bg-red-100 text-red-800",
-    refunded: "bg-slate-100 text-slate-700"
+    refunded: "bg-slate-100 text-slate-700",
   };
 
   return (
-    <span className={`inline-flex rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
-      styles[value] || "bg-slate-100 text-slate-700"
-    }`}>
+    <span
+      className={`inline-flex rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
+        styles[value] || "bg-slate-100 text-slate-700"
+      }`}
+    >
       {value.replace(/-/g, " ")}
     </span>
   );
@@ -134,7 +139,7 @@ export function StatusBadge({ status }: { status?: string }) {
 
 export function EmptyState({
   title,
-  description
+  description,
 }: {
   title: string;
   description: string;
@@ -145,9 +150,7 @@ export function EmptyState({
         B
       </div>
 
-      <h3 className="mt-4 text-lg font-bold text-slate-900">
-        {title}
-      </h3>
+      <h3 className="mt-4 text-lg font-bold text-slate-900">{title}</h3>
 
       <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">
         {description}
@@ -175,16 +178,17 @@ export function LoadingState() {
 
 export function ErrorState({
   message,
-  retry
+  retry,
 }: {
   message: string;
   retry?: () => void;
 }) {
   return (
-    <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
-      <p className="text-sm font-semibold text-red-700">
-        {message}
-      </p>
+    <div
+      role="alert"
+      className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center"
+    >
+      <p className="text-sm font-semibold text-red-700">{message}</p>
 
       {retry && (
         <button

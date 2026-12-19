@@ -20,31 +20,31 @@ const navigation = [
     label: "My Listings",
     href: `${basePath}/listings`,
     icon: "M3 7h18v14H3z M3 7l3-4h12l3 4 M12 7v14",
-    enabled: false
+    enabled: true
   },
   {
     label: "Create Listing",
     href: `${basePath}/listings/create`,
     icon: "M12 5v14 M5 12h14",
-    enabled: false
+    enabled: true
   },
   {
     label: "My Sales",
     href: `${basePath}/sales`,
     icon: "M3 3v18h18 M7 14l5-5 4 4 5-7",
-    enabled: false
+    enabled: true
   },
   {
     label: "My Purchases",
     href: `${basePath}/purchases`,
     icon: "M4 8h16l-1 13H5L4 8z M9 8V6a3 3 0 0 1 6 0v2",
-    enabled: false
+    enabled: true
   },
   {
     label: "My Profile",
     href: `${basePath}/profile`,
     icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0",
-    enabled: false
+    enabled: true
   }
 ];
 
