@@ -52,6 +52,8 @@ type Order = {
   refundedAt?: string;
   refundStatus?: string;
   refundReason?: string;
+  refundRequestedAt?: string;
+  refundReviewedAt?: string;
   hasReview?: boolean;
   listing?: {
     _id?: string;
@@ -81,16 +83,20 @@ type OrderResponse = {
 type ActionResponse = {
   success: boolean;
   message?: string;
+  order?: Order;
 };
 
 const primaryButton =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-[#075e46] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#064936] disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-[#075e46] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#064936] disabled:cursor-not-allowed disabled:opacity-50";
 
 const secondaryButton =
   "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-[#075e46] hover:text-[#075e46] disabled:cursor-not-allowed disabled:opacity-50";
 
 const cardClass =
   "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6";
+
+const textareaClass =
+  "w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#075e46] focus:ring-4 focus:ring-emerald-50";
 
 function formatMoney(value?: string | number) {
   if (value == null || value === "") {
@@ -106,8 +112,8 @@ function formatMoney(value?: string | number) {
   return new Intl.NumberFormat("en-BD", {
     style: "currency",
     currency: "BDT",
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 0
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
   }).format(amount);
 }
 
@@ -149,13 +155,16 @@ function getStatusClass(status?: string) {
     case "pending":
     case "unpaid":
     case "processing":
+    case "requested":
       return "bg-amber-50 text-amber-700 ring-amber-200";
 
     case "confirmed":
     case "shipped":
+    case "approved":
       return "bg-blue-50 text-blue-700 ring-blue-200";
 
     case "cancelled":
+    case "canceled":
     case "failed":
     case "rejected":
       return "bg-rose-50 text-rose-700 ring-rose-200";
@@ -195,7 +204,7 @@ function DetailItem({
         {label}
       </p>
 
-      <p className="mt-1.5 break-words text-sm font-semibold leading-6 text-slate-800">
+      <p className="mt-1.5 break-words whitespace-pre-wrap text-sm font-semibold leading-6 text-slate-800">
         {value || "Not available"}
       </p>
     </div>
@@ -205,11 +214,9 @@ function DetailItem({
 function getImage(order: Order) {
   const image = order.listing?.images?.[0];
 
-  if (typeof image === "string") {
-    return image;
-  }
-
-  return image?.url || "";
+  return typeof image === "string"
+    ? image
+    : image?.url || "";
 }
 
 function getProductTitle(order: Order) {
@@ -271,19 +278,22 @@ function getShippingInfo(
 function LoadingSkeleton() {
   return (
     <div className="animate-pulse space-y-6">
-      <div className="h-8 w-48 rounded-lg bg-slate-200" />
+      <div className="h-8 w-48 rounded-xl bg-slate-200" />
 
       <div className="h-24 rounded-2xl bg-slate-200" />
 
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
           <div className="h-56 rounded-2xl bg-slate-200" />
-          <div className="h-64 rounded-2xl bg-slate-200" />
+
+          <div className="h-72 rounded-2xl bg-slate-200" />
+
           <div className="h-44 rounded-2xl bg-slate-200" />
         </div>
 
         <div className="space-y-6">
           <div className="h-72 rounded-2xl bg-slate-200" />
+
           <div className="h-48 rounded-2xl bg-slate-200" />
         </div>
       </div>
@@ -323,9 +333,11 @@ function OrderTimeline({ order }: { order: Order }) {
     (step) => step.status === order.status
   );
 
-  const isClosed =
-    order.status === "cancelled" ||
-    order.status === "refunded";
+  const closed = [
+    "cancelled",
+    "canceled",
+    "refunded"
+  ].includes(order.status || "");
 
   return (
     <section className={cardClass}>
@@ -337,8 +349,8 @@ function OrderTimeline({ order }: { order: Order }) {
         <StatusBadge status={order.status} />
       </div>
 
-      {isClosed && (
-        <div className="mb-5 rounded-xl border border-rose-100 bg-rose-50 p-4">
+      {closed && (
+        <div className="mb-6 rounded-xl border border-rose-100 bg-rose-50 p-4">
           <p className="font-semibold text-rose-700">
             Order {formatLabel(order.status)}
           </p>
@@ -351,95 +363,91 @@ function OrderTimeline({ order }: { order: Order }) {
         </div>
       )}
 
-      <div>
-        {steps.map((step, index) => {
-          const completed =
-            index <= currentIndex || Boolean(step.date);
+      {steps.map((step, index) => {
+        const completed =
+          index <= currentIndex || Boolean(step.date);
 
-          const current =
-            index === currentIndex && !isClosed;
+        const current =
+          index === currentIndex && !closed;
 
-          return (
-            <div
-              key={step.status}
-              className="relative flex gap-4"
-            >
-              {index < steps.length - 1 && (
-                <div
-                  className={`absolute top-9 bottom-0 left-[17px] w-0.5 ${
-                    index < currentIndex ||
-                    Boolean(steps[index + 1].date)
-                      ? "bg-[#075e46]"
-                      : "bg-slate-200"
-                  }`}
-                />
-              )}
-
+        return (
+          <div
+            key={step.status}
+            className="relative flex gap-4"
+          >
+            {index < steps.length - 1 && (
               <div
-                className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-                  completed
-                    ? "bg-[#075e46] text-white"
-                    : "bg-slate-100 text-slate-400"
-                } ${
-                  current
-                    ? "ring-4 ring-emerald-100"
-                    : ""
+                className={`absolute top-9 bottom-0 left-[17px] w-0.5 ${
+                  index < currentIndex ||
+                  Boolean(steps[index + 1].date)
+                    ? "bg-[#075e46]"
+                    : "bg-slate-200"
                 }`}
-              >
-                {completed ? (
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-5 w-5"
-                  >
-                    <path d="m5 12 4 4L19 6" />
-                  </svg>
-                ) : (
-                  <span className="text-sm font-bold">
-                    {index + 1}
+              />
+            )}
+
+            <div
+              className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                completed
+                  ? "bg-[#075e46] text-white"
+                  : "bg-slate-100 text-slate-400"
+              } ${
+                current ? "ring-4 ring-emerald-100" : ""
+              }`}
+            >
+              {completed ? (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5"
+                >
+                  <path d="m5 12 4 4L19 6" />
+                </svg>
+              ) : (
+                <span className="text-sm font-bold">
+                  {index + 1}
+                </span>
+              )}
+            </div>
+
+            <div
+              className={`min-w-0 flex-1 ${
+                index < steps.length - 1 ? "pb-8" : ""
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3
+                  className={`text-sm font-bold ${
+                    completed
+                      ? "text-slate-900"
+                      : "text-slate-400"
+                  }`}
+                >
+                  {step.title}
+                </h3>
+
+                {step.date && (
+                  <span className="text-xs text-slate-500">
+                    {formatDate(step.date)}
                   </span>
                 )}
               </div>
 
-              <div
-                className={`min-w-0 flex-1 ${
-                  index < steps.length - 1 ? "pb-8" : ""
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3
-                    className={`text-sm font-bold ${
-                      completed
-                        ? "text-slate-900"
-                        : "text-slate-400"
-                    }`}
-                  >
-                    {step.title}
-                  </h3>
-
-                  {step.date && (
-                    <span className="text-xs text-slate-500">
-                      {formatDate(step.date)}
-                    </span>
-                  )}
-                </div>
-
-                <p className="mt-1 text-sm text-slate-500">
-                  {completed
-                    ? step.description
-                    : isClosed
-                      ? "Not completed"
-                      : "Awaiting update"}
-                </p>
-              </div>
+              <p className="mt-1 text-sm text-slate-500">
+                {completed
+                  ? step.description
+                  : closed
+                    ? "Not completed"
+                    : "Awaiting update"}
+              </p>
             </div>
-          );
-        })}
-      </div>
+          </div>
+        );
+      })}
     </section>
   );
 }
@@ -505,6 +513,126 @@ function StarRating({
   );
 }
 
+function RefundInformation({ order }: { order: Order }) {
+  const status = (
+    order.refundStatus || "none"
+  ).toLowerCase();
+
+  const messages: Record<
+    string,
+    {
+      title: string;
+      description: string;
+      color: string;
+    }
+  > = {
+    pending: {
+      title: "Refund Under Review",
+      description:
+        "Your refund request has been submitted and is awaiting admin review.",
+      color:
+        "border-amber-200 bg-amber-50 text-amber-800"
+    },
+    approved: {
+      title: "Refund Approved",
+      description:
+        "Your refund request has been approved. Payment processing is awaiting completion.",
+      color:
+        "border-blue-200 bg-blue-50 text-blue-800"
+    },
+    rejected: {
+      title: "Refund Request Rejected",
+      description:
+        "Your request was rejected. You may submit another request with additional information.",
+      color:
+        "border-rose-200 bg-rose-50 text-rose-800"
+    },
+    completed: {
+      title: "Refund Completed",
+      description:
+        "Your refund has been processed successfully.",
+      color:
+        "border-emerald-200 bg-emerald-50 text-emerald-800"
+    },
+    refunded: {
+      title: "Payment Refunded",
+      description:
+        "Your payment has been refunded successfully.",
+      color:
+        "border-emerald-200 bg-emerald-50 text-emerald-800"
+    }
+  };
+
+  if (status === "none") return null;
+
+  const information = messages[status];
+
+  return (
+    <section className={cardClass}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-bold text-slate-900">
+          Refund Information
+        </h2>
+
+        <StatusBadge status={status} />
+      </div>
+
+      {information && (
+        <div
+          className={`mt-5 rounded-xl border p-4 ${information.color}`}
+        >
+          <h3 className="text-sm font-bold">
+            {information.title}
+          </h3>
+
+          <p className="mt-2 text-sm leading-6">
+            {information.description}
+          </p>
+        </div>
+      )}
+
+      <div className="mt-5 space-y-4">
+        {order.refundReason && (
+          <DetailItem
+            label="Refund Reason"
+            value={order.refundReason}
+          />
+        )}
+
+        {order.refundRequestedAt && (
+          <DetailItem
+            label="Requested On"
+            value={formatDate(order.refundRequestedAt)}
+          />
+        )}
+
+        {order.refundReviewedAt && (
+          <DetailItem
+            label="Reviewed On"
+            value={formatDate(order.refundReviewedAt)}
+          />
+        )}
+
+        {order.refundedAt && (
+          <DetailItem
+            label="Refunded On"
+            value={formatDate(order.refundedAt)}
+          />
+        )}
+      </div>
+
+      {status === "rejected" && (
+        <Link
+          href="/contact"
+          className="mt-5 inline-flex text-sm font-semibold text-[#075e46] hover:underline"
+        >
+          Contact Support →
+        </Link>
+      )}
+    </section>
+  );
+}
+
 function PurchaseDetails({ id }: { id: string }) {
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
@@ -517,10 +645,24 @@ function PurchaseDetails({ id }: { id: string }) {
 
   const [submitting, setSubmitting] = useState(false);
   const [delivering, setDelivering] = useState(false);
+
   const [showConfirmation, setShowConfirmation] =
     useState(false);
 
   const [imageFailed, setImageFailed] = useState(false);
+
+  const [showRefundForm, setShowRefundForm] =
+    useState(false);
+
+  const [refundReason, setRefundReason] = useState("");
+
+  const [requestingRefund, setRequestingRefund] =
+    useState(false);
+
+  const [refundError, setRefundError] = useState("");
+
+  const busy =
+    submitting || delivering || requestingRefund;
 
   useEffect(() => {
     let active = true;
@@ -564,13 +706,18 @@ function PurchaseDetails({ id }: { id: string }) {
   }, [id, requestKey]);
 
   function refreshOrder() {
+    if (busy) return;
+
     setError("");
+    setSuccess("");
+    setRefundError("");
     setLoading(true);
+    setShowConfirmation(false);
     setRequestKey((previous) => previous + 1);
   }
 
   async function markAsDelivered() {
-    if (delivering || !order) return;
+    if (busy || !order) return;
 
     try {
       setDelivering(true);
@@ -586,8 +733,7 @@ function PurchaseDetails({ id }: { id: string }) {
 
       if (!response.success) {
         throw new Error(
-          response.message ||
-            "Unable to confirm delivery."
+          response.message || "Unable to confirm delivery."
         );
       }
 
@@ -624,7 +770,7 @@ function PurchaseDetails({ id }: { id: string }) {
   ) {
     event.preventDefault();
 
-    if (submitting) return;
+    if (busy || !order) return;
 
     const trimmedComment = comment.trim();
 
@@ -697,6 +843,83 @@ function PurchaseDetails({ id }: { id: string }) {
     }
   }
 
+  async function submitRefundRequest(
+    event: FormEvent<HTMLFormElement>
+  ) {
+    event.preventDefault();
+
+    if (busy || !order) return;
+
+    const reason = refundReason.trim();
+
+    if (!reason || reason.length > 1000) {
+      setRefundError(
+        "Please provide a refund reason of up to 1000 characters."
+      );
+      return;
+    }
+
+    try {
+      setRequestingRefund(true);
+      setRefundError("");
+      setError("");
+      setSuccess("");
+
+      const response = await apiRequest<ActionResponse>(
+        `/orders/${encodeURIComponent(id)}/refund-request`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            refundReason: reason
+          })
+        }
+      );
+
+      if (!response.success) {
+        throw new Error(
+          response.message ||
+            "Unable to submit refund request."
+        );
+      }
+
+      setOrder((previous) =>
+        previous
+          ? {
+              ...previous,
+              refundStatus:
+                response.order?.refundStatus || "pending",
+              refundReason: reason,
+              refundRequestedAt:
+                response.order?.refundRequestedAt,
+              refundReviewedAt: undefined
+            }
+          : previous
+      );
+
+      setSuccess(
+        response.message ||
+          "Refund request submitted successfully."
+      );
+
+      setRefundReason("");
+      setShowRefundForm(false);
+      setShowConfirmation(false);
+
+      setRequestKey((previous) => previous + 1);
+    } catch (error) {
+      setRefundError(
+        error instanceof Error
+          ? error.message
+          : "Unable to submit refund request."
+      );
+    } finally {
+      setRequestingRefund(false);
+    }
+  }
+
   function downloadReceipt() {
     if (!order || order.paymentStatus !== "paid") return;
 
@@ -725,6 +948,9 @@ function PurchaseDetails({ id }: { id: string }) {
       )}`,
       `Payment Status: ${formatLabel(
         order.paymentStatus
+      )}`,
+      `Payment Method: ${formatLabel(
+        order.paymentMethod
       )}`,
       `Order Status: ${formatLabel(order.status)}`,
       `Refund Status: ${formatLabel(
@@ -807,11 +1033,16 @@ function PurchaseDetails({ id }: { id: string }) {
 
   const amount = order.totalAmount ?? order.amount;
 
+  const refundStatus = (
+    order.refundStatus || "none"
+  ).trim().toLowerCase() || "none";
+
   const hasActiveRefund = [
     "pending",
     "approved",
+    "completed",
     "refunded"
-  ].includes(order.refundStatus || "");
+  ].includes(refundStatus);
 
   const canMarkDelivered =
     order.status === "shipped" &&
@@ -824,25 +1055,20 @@ function PurchaseDetails({ id }: { id: string }) {
     !order.hasReview &&
     !hasActiveRefund;
 
+  const canRequestRefund =
+    order.paymentStatus === "paid" &&
+    !["cancelled", "canceled", "refunded"].includes(
+      order.status || ""
+    ) &&
+    ["none", "rejected"].includes(refundStatus);
+
   return (
     <div className="min-w-0 space-y-6">
       <Link
         href="/dashboard/seller/purchases"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-[#075e46] transition hover:underline"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-[#075e46] hover:underline"
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="h-4 w-4"
-        >
-          <path d="M19 12H5M12 5l-7 7 7 7" />
-        </svg>
-
-        Back to My Purchases
+        ← Back to My Purchases
       </Link>
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -864,7 +1090,7 @@ function PurchaseDetails({ id }: { id: string }) {
           <button
             type="button"
             onClick={refreshOrder}
-            disabled={submitting || delivering}
+            disabled={busy}
             className={secondaryButton}
           >
             Refresh
@@ -966,11 +1192,7 @@ function PurchaseDetails({ id }: { id: string }) {
                       rx="3"
                     />
 
-                    <circle
-                      cx="8.5"
-                      cy="8.5"
-                      r="1.5"
-                    />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
 
                     <path d="m21 15-5-5L5 21" />
                   </svg>
@@ -989,9 +1211,7 @@ function PurchaseDetails({ id }: { id: string }) {
                 <div className="mt-3 flex flex-wrap gap-2">
                   {order.listing?.condition && (
                     <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
-                      {formatLabel(
-                        order.listing.condition
-                      )}
+                      {formatLabel(order.listing.condition)}
                     </span>
                   )}
 
@@ -1006,7 +1226,7 @@ function PurchaseDetails({ id }: { id: string }) {
                   !order.listing.adminRemoved && (
                     <Link
                       href={`/listings/${order.listing._id}`}
-                      className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#075e46] hover:underline"
+                      className="mt-4 inline-flex text-sm font-semibold text-[#075e46] hover:underline"
                     >
                       View Product →
                     </Link>
@@ -1049,8 +1269,8 @@ function PurchaseDetails({ id }: { id: string }) {
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                Share your experience with this product
-                and help other buyers make better decisions.
+                Share your experience and help other buyers
+                make better decisions.
               </p>
 
               <form
@@ -1065,7 +1285,7 @@ function PurchaseDetails({ id }: { id: string }) {
                   <StarRating
                     rating={rating}
                     setRating={setRating}
-                    disabled={submitting}
+                    disabled={busy}
                   />
                 </div>
 
@@ -1084,12 +1304,12 @@ function PurchaseDetails({ id }: { id: string }) {
                     onChange={(event) =>
                       setComment(event.target.value)
                     }
-                    disabled={submitting}
+                    disabled={busy}
                     minLength={5}
                     maxLength={1000}
                     required
-                    placeholder="Tell us about the product quality and your buying experience..."
-                    className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#075e46] focus:ring-4 focus:ring-emerald-50"
+                    placeholder="Tell us about your buying experience..."
+                    className={textareaClass}
                   />
 
                   <div className="mt-2 flex justify-between text-xs text-slate-500">
@@ -1101,7 +1321,7 @@ function PurchaseDetails({ id }: { id: string }) {
                 <button
                   type="submit"
                   disabled={
-                    submitting ||
+                    busy ||
                     rating === 0 ||
                     comment.trim().length < 5
                   }
@@ -1143,6 +1363,181 @@ function PurchaseDetails({ id }: { id: string }) {
               </div>
             </section>
           )}
+
+          <RefundInformation order={order} />
+
+          {canRequestRefund && (
+            <section className={cardClass}>
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-6 w-6"
+                  >
+                    <path d="M3 12a9 9 0 1 0 3-6.7" />
+                    <path d="M3 3v6h6" />
+                    <path d="M12 7v10M15 9h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9" />
+                  </svg>
+                </div>
+
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900">
+                    {refundStatus === "rejected"
+                      ? "Request Another Review"
+                      : "Request a Refund"}
+                  </h2>
+
+                  <p className="mt-1 text-xs text-slate-500">
+                    Purchase Support
+                  </p>
+                </div>
+              </div>
+
+              <p className="mt-4 text-sm leading-6 text-slate-500">
+                {refundStatus === "rejected"
+                  ? "Provide additional information about your purchase issue and submit a new refund request."
+                  : "If you have an issue with your purchase, submit a refund request for admin review."}
+              </p>
+
+              {!showRefundForm ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setShowRefundForm(true);
+                    setShowConfirmation(false);
+                    setRefundError("");
+                    setSuccess("");
+                  }}
+                  className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-5 py-3 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {refundStatus === "rejected"
+                    ? "Resubmit Refund Request"
+                    : "Request Refund"}
+                </button>
+              ) : (
+                <form
+                  onSubmit={submitRefundRequest}
+                  className="mt-6 space-y-5"
+                >
+                  <div>
+                    <label
+                      htmlFor="refund-reason"
+                      className="mb-2 block text-sm font-semibold text-slate-700"
+                    >
+                      Reason for Refund
+                      <span className="ml-1 text-rose-500">
+                        *
+                      </span>
+                    </label>
+
+                    <textarea
+                      id="refund-reason"
+                      rows={5}
+                      value={refundReason}
+                      onChange={(event) => {
+                        setRefundReason(event.target.value);
+                        setRefundError("");
+                      }}
+                      disabled={busy}
+                      maxLength={1000}
+                      required
+                      placeholder="Describe the issue with your purchase in detail..."
+                      className={textareaClass}
+                    />
+
+                    <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-slate-500">
+                      <span>
+                        Please provide a clear explanation.
+                      </span>
+
+                      <span>
+                        {refundReason.length}/1000
+                      </span>
+                    </div>
+                  </div>
+
+                  {refundError && (
+                    <div
+                      role="alert"
+                      className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
+                    >
+                      {refundError}
+                    </div>
+                  )}
+
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                    <h3 className="text-sm font-bold text-amber-800">
+                      Before submitting
+                    </h3>
+
+                    <p className="mt-2 text-sm leading-6 text-amber-700">
+                      Your refund request will be reviewed by
+                      an administrator. Approval is subject to
+                      review and does not immediately return
+                      the payment.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col gap-3 sm:flex-row">
+                    <button
+                      type="submit"
+                      disabled={
+                        busy ||
+                        !refundReason.trim()
+                      }
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {requestingRefund && (
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          className="h-4 w-4 animate-spin"
+                        >
+                          <circle
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                            className="opacity-25"
+                          />
+
+                          <path
+                            fill="currentColor"
+                            className="opacity-75"
+                            d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4Z"
+                          />
+                        </svg>
+                      )}
+
+                      {requestingRefund
+                        ? "Submitting..."
+                        : "Submit Refund Request"}
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        setShowRefundForm(false);
+                        setRefundReason("");
+                        setRefundError("");
+                      }}
+                      className={secondaryButton}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              )}
+            </section>
+          )}
         </div>
 
         <aside className="min-w-0 space-y-6">
@@ -1157,9 +1552,7 @@ function PurchaseDetails({ id }: { id: string }) {
                   Payment Status
                 </span>
 
-                <StatusBadge
-                  status={order.paymentStatus}
-                />
+                <StatusBadge status={order.paymentStatus} />
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1182,6 +1575,16 @@ function PurchaseDetails({ id }: { id: string }) {
                 </div>
               )}
 
+              {refundStatus !== "none" && (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm text-slate-500">
+                    Refund Status
+                  </span>
+
+                  <StatusBadge status={refundStatus} />
+                </div>
+              )}
+
               <div className="border-t border-dashed border-slate-200 pt-5">
                 <p className="text-sm text-slate-500">
                   Total Amount
@@ -1198,9 +1601,11 @@ function PurchaseDetails({ id }: { id: string }) {
                 {!showConfirmation ? (
                   <button
                     type="button"
-                    onClick={() =>
-                      setShowConfirmation(true)
-                    }
+                    disabled={busy}
+                    onClick={() => {
+                      setShowConfirmation(true);
+                      setShowRefundForm(false);
+                    }}
                     className={`${primaryButton} w-full`}
                   >
                     Mark as Delivered
@@ -1220,7 +1625,7 @@ function PurchaseDetails({ id }: { id: string }) {
                       <button
                         type="button"
                         onClick={markAsDelivered}
-                        disabled={delivering}
+                        disabled={busy}
                         className={primaryButton}
                       >
                         {delivering
@@ -1233,7 +1638,7 @@ function PurchaseDetails({ id }: { id: string }) {
                         onClick={() =>
                           setShowConfirmation(false)
                         }
-                        disabled={delivering}
+                        disabled={busy}
                         className={secondaryButton}
                       >
                         Cancel
@@ -1263,7 +1668,7 @@ function PurchaseDetails({ id }: { id: string }) {
             </h2>
 
             <div className="mt-5 flex items-center gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#e8fff2] text-xl font-bold text-[#075e46]">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#e8fff2] text-xl font-bold text-[#075e46]">
                 {(
                   order.seller?.businessName ||
                   order.seller?.name ||
@@ -1333,35 +1738,6 @@ function PurchaseDetails({ id }: { id: string }) {
               )}
             </div>
           </section>
-
-          {order.refundStatus &&
-            order.refundStatus !== "none" && (
-              <section className={cardClass}>
-                <h2 className="text-lg font-bold text-slate-900">
-                  Refund Information
-                </h2>
-
-                <div className="mt-5 space-y-4">
-                  <StatusBadge
-                    status={order.refundStatus}
-                  />
-
-                  {order.refundReason && (
-                    <DetailItem
-                      label="Refund Reason"
-                      value={order.refundReason}
-                    />
-                  )}
-
-                  {order.refundedAt && (
-                    <DetailItem
-                      label="Refunded On"
-                      value={formatDate(order.refundedAt)}
-                    />
-                  )}
-                </div>
-              </section>
-            )}
 
           <section className="rounded-2xl border border-emerald-100 bg-[#f1faf6] p-5">
             <h3 className="font-bold text-[#075e46]">
