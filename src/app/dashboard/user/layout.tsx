@@ -134,7 +134,7 @@ const navigation: {
     label: "My Profile",
     href: `${basePath}/profile`,
     icon: "profile",
-    enabled: false
+    enabled: true
   }
 ];
 
