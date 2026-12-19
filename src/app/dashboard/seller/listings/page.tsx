@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiRequest } from "@/lib/api-client";
+import ListingActions from "@/components/seller/listing-actions";
 
 import {
   type Listing,
@@ -124,21 +125,23 @@ export default function MyListingsPage() {
               found
             </p>
           </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={refresh}
+              disabled={loading}
+              className={secondaryButton}
+            >
+              Refresh
+            </button>
 
-          <button
-            type="button"
-            onClick={refresh}
-            disabled={loading}
-            className={secondaryButton}
-          >
-            Refresh
-          </button>
-          <Link
-            href="/dashboard/seller/listings/create"
-            className={primaryButton}
-          >
-            + Add New Listing
-          </Link>
+            <Link
+              href="/dashboard/seller/listings/create"
+              className={primaryButton}
+            >
+              + Add New Listing
+            </Link>
+          </div>
         </div>
 
         <form
@@ -278,20 +281,16 @@ export default function MyListingsPage() {
                         <td className="whitespace-nowrap px-5 py-4 text-slate-600">
                           {formatDate(listing.createdAt)}
                         </td>
-
                         <td className="px-5 py-4">
-                          {currentStatus === "active" ? (
-                            <Link
-                              href={`/listings/${listing._id}`}
-                              className="inline-flex whitespace-nowrap rounded-lg bg-[#e8fff2] px-4 py-2 text-xs font-bold text-[#075e46] hover:bg-[#075e46] hover:text-white"
-                            >
-                              View Product
-                            </Link>
-                          ) : (
-                            <span className="text-xs text-slate-400">
-                              Not Published
-                            </span>
-                          )}
+                          <ListingActions
+                            id={listing._id}
+                            title={listing.title}
+                            status={currentStatus}
+                            onDeleted={() => {
+                              setPage(1);
+                              refresh();
+                            }}
+                          />
                         </td>
                       </tr>
                     );
