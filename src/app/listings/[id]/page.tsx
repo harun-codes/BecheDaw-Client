@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -310,9 +309,7 @@ function ListingDetailsContent({ listingId }: { listingId: string }) {
           .catch(() => null)) as ListingDetailsResponse | null;
 
         if (!response.ok || !result?.success || !result.listing) {
-          throw new Error(
-            result?.message || "Unable to load product details.",
-          );
+          throw new Error(result?.message || "Unable to load product details.");
         }
 
         setListing(result.listing);
@@ -435,9 +432,7 @@ function ListingDetailsContent({ listingId }: { listingId: string }) {
     );
   }
 
-  const images = (listing.images ?? [])
-    .map(getImageUrl)
-    .filter(Boolean);
+  const images = (listing.images ?? []).map(getImageUrl).filter(Boolean);
 
   const activeImage = images[selectedImage] ?? "";
 
@@ -458,10 +453,7 @@ function ListingDetailsContent({ listingId }: { listingId: string }) {
 
           <span>/</span>
 
-          <Link
-            href="/listings"
-            className="transition hover:text-[#075e46]"
-          >
+          <Link href="/listings" className="transition hover:text-[#075e46]">
             Browse Listings
           </Link>
 
@@ -654,30 +646,35 @@ function ListingDetailsContent({ listingId }: { listingId: string }) {
                   </div>
                 </div>
               </div>
-
               <div className="mt-7 border-t border-gray-100 pt-6">
-                <button
-                  type="button"
-                  disabled
-                  className="flex h-14 w-full cursor-not-allowed items-center justify-center gap-3 rounded-xl bg-[#075e46] text-sm font-bold text-white opacity-60"
-                >
-                  <Icon name="shopping-bag" className="h-5 w-5" />
-                  {isSold ? "Sold Out" : "Buy Now"}
-                </button>
-                <WishlistButton listingId={listing._id} />
+                {isSold ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="flex h-14 w-full cursor-not-allowed items-center justify-center gap-3 rounded-xl bg-slate-200 text-sm font-bold text-slate-500"
+                  >
+                    <Icon name="shopping-bag" className="h-5 w-5" />
+                    Sold Out
+                  </button>
+                ) : (
+                  <Link
+                    href={`/checkout/${listing._id}`}
+                    className="flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-[#075e46] text-sm font-bold text-white shadow-sm transition hover:bg-[#064936] hover:shadow-md"
+                  >
+                    <Icon name="shopping-bag" className="h-5 w-5" />
+                    Buy Now
+                  </Link>
+                )}
 
-                <p className="mt-3 text-center text-xs leading-5 text-gray-400">
-                  Secure checkout will be connected in the next development step.
+                <p className="mt-3 text-center text-xs leading-5 text-gray-500">
+                  Review your order and confirm your shipping details.
                 </p>
               </div>
             </section>
 
             <section className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm sm:p-7">
               <div className="flex items-center gap-2">
-                <Icon
-                  name="user"
-                  className="h-5 w-5 text-[#075e46]"
-                />
+                <Icon name="user" className="h-5 w-5 text-[#075e46]" />
 
                 <h2 className="text-lg font-extrabold text-gray-900">
                   Seller Information
@@ -776,10 +773,5 @@ export default function ListingDetailsPage() {
   const params = useParams<{ id: string }>();
   const listingId = params.id;
 
-  return (
-    <ListingDetailsContent
-      key={listingId}
-      listingId={listingId}
-    />
-  );
+  return <ListingDetailsContent key={listingId} listingId={listingId} />;
 }
