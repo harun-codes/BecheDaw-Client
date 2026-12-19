@@ -71,6 +71,11 @@ const navigationItems: NavigationItem[] = [
     label: "Manage Reviews",
     href: "/dashboard/admin/reviews",
     icon: "reviews"
+  },
+  {
+    label: "Profile Settings",
+    href: "/dashboard/admin/settings",
+    icon: "menu"
   }
 ];
 
