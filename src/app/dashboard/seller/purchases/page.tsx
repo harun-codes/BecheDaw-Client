@@ -69,7 +69,7 @@ function formatMoney(value: number) {
     style: "currency",
     currency: "BDT",
     maximumFractionDigits: 2,
-    minimumFractionDigits: 0
+    minimumFractionDigits: 0,
   }).format(value);
 }
 
@@ -85,7 +85,7 @@ function formatDate(value?: string) {
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "short",
-    year: "numeric"
+    year: "numeric",
   }).format(date);
 }
 
@@ -105,9 +105,7 @@ function getAmount(order: Purchase) {
   const value =
     order.totalAmount ??
     order.amount ??
-    (order.price != null
-      ? Number(order.price) * (order.quantity ?? 1)
-      : null);
+    (order.price != null ? Number(order.price) * (order.quantity ?? 1) : null);
 
   if (value === null || value === "") return null;
 
@@ -127,9 +125,7 @@ function getTitle(order: Purchase) {
 
 function getImage(order: Purchase) {
   const image =
-    order.listingImage ||
-    order.listing?.images?.[0] ||
-    order.listing?.image;
+    order.listingImage || order.listing?.images?.[0] || order.listing?.image;
 
   if (typeof image === "string") {
     return image;
@@ -180,7 +176,7 @@ function StatusBadge({ status }: { status?: string }) {
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${getStatusClass(
-        status
+        status,
       )}`}
     >
       <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -223,16 +219,14 @@ function ProductImage({ order }: { order: Purchase }) {
 
 function DetailItem({
   label,
-  value
+  value,
 }: {
   label: string;
   value: string | number;
 }) {
   return (
     <div className="min-w-0">
-      <p className="text-xs font-medium text-slate-500">
-        {label}
-      </p>
+      <p className="text-xs font-medium text-slate-500">{label}</p>
 
       <p className="mt-1 break-words text-sm font-semibold text-slate-800">
         {value}
@@ -248,20 +242,14 @@ function PurchasesSkeleton() {
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
-          <div
-            key={index}
-            className="h-32 rounded-2xl bg-slate-200"
-          />
+          <div key={index} className="h-32 rounded-2xl bg-slate-200" />
         ))}
       </div>
 
       <div className="h-20 rounded-2xl bg-slate-200" />
 
       {Array.from({ length: 3 }).map((_, index) => (
-        <div
-          key={index}
-          className="h-56 rounded-2xl bg-slate-200"
-        />
+        <div key={index} className="h-56 rounded-2xl bg-slate-200" />
       ))}
     </div>
   );
@@ -283,14 +271,11 @@ export default function SellerPurchasesPage() {
 
     async function loadPurchases() {
       try {
-        const response = await apiRequest<PurchasesResponse>(
-          "/seller/purchases"
-        );
+        const response =
+          await apiRequest<PurchasesResponse>("/seller/purchases");
 
         if (!response.success || !Array.isArray(response.orders)) {
-          throw new Error(
-            response.message || "Unable to load purchases."
-          );
+          throw new Error(response.message || "Unable to load purchases.");
         }
 
         if (active) {
@@ -300,9 +285,7 @@ export default function SellerPurchasesPage() {
       } catch (error) {
         if (active) {
           setError(
-            error instanceof Error
-              ? error.message
-              : "Something went wrong."
+            error instanceof Error ? error.message : "Something went wrong.",
           );
         }
       } finally {
@@ -335,12 +318,11 @@ export default function SellerPurchasesPage() {
 
   const statistics = useMemo(() => {
     const paidOrders = orders.filter(
-      (order) => normalize(order.paymentStatus) === "paid"
+      (order) => normalize(order.paymentStatus) === "paid",
     );
 
     const deliveredOrders = orders.filter(
-      (order) =>
-        normalize(getDeliveryStatus(order)) === "delivered"
+      (order) => normalize(getDeliveryStatus(order)) === "delivered",
     );
 
     const totalSpent = paidOrders.reduce((total, order) => {
@@ -364,7 +346,7 @@ export default function SellerPurchasesPage() {
             <circle cx="9" cy="20" r="1" />
             <circle cx="18" cy="20" r="1" />
           </>
-        )
+        ),
       },
       {
         title: "Paid Orders",
@@ -376,7 +358,7 @@ export default function SellerPurchasesPage() {
             <rect x="2" y="5" width="20" height="14" rx="3" />
             <path d="M2 10h20M6 15h4" />
           </>
-        )
+        ),
       },
       {
         title: "Delivered",
@@ -388,7 +370,7 @@ export default function SellerPurchasesPage() {
             <path d="m12 3 9 5v8l-9 5-9-5V8l9-5Z" />
             <path d="m3 8 9 5 9-5M12 13v8M7.5 5.5l9 5" />
           </>
-        )
+        ),
       },
       {
         title: "Total Spent",
@@ -401,24 +383,20 @@ export default function SellerPurchasesPage() {
             <path d="M3 9V6a3 3 0 0 1 3-3h11" />
             <path d="M21 11h-6a2 2 0 0 0 0 4h6" />
           </>
-        )
-      }
+        ),
+      },
     ];
   }, [orders]);
 
   const orderStatuses = useMemo(() => {
     return Array.from(
-      new Set(
-        orders.map((order) => normalize(order.status))
-      )
+      new Set(orders.map((order) => normalize(order.status))),
     ).sort();
   }, [orders]);
 
   const paymentStatuses = useMemo(() => {
     return Array.from(
-      new Set(
-        orders.map((order) => normalize(order.paymentStatus))
-      )
+      new Set(orders.map((order) => normalize(order.paymentStatus))),
     ).sort();
   }, [orders]);
 
@@ -431,7 +409,7 @@ export default function SellerPurchasesPage() {
         order._id,
         order.orderId,
         order.seller?.name,
-        order.listing?.location
+        order.listing?.location,
       ]
         .filter(Boolean)
         .join(" ")
@@ -440,12 +418,10 @@ export default function SellerPurchasesPage() {
       const matchesSearch = searchableText.includes(keyword);
 
       const matchesStatus =
-        status === "all" ||
-        normalize(order.status) === status;
+        status === "all" || normalize(order.status) === status;
 
       const matchesPayment =
-        payment === "all" ||
-        normalize(order.paymentStatus) === payment;
+        payment === "all" || normalize(order.paymentStatus) === payment;
 
       return matchesSearch && matchesStatus && matchesPayment;
     });
@@ -453,7 +429,7 @@ export default function SellerPurchasesPage() {
 
   const totalPages = Math.max(
     1,
-    Math.ceil(filteredOrders.length / ITEMS_PER_PAGE)
+    Math.ceil(filteredOrders.length / ITEMS_PER_PAGE),
   );
 
   const currentPage = Math.min(page, totalPages);
@@ -462,13 +438,11 @@ export default function SellerPurchasesPage() {
 
   const visibleOrders = filteredOrders.slice(
     startIndex,
-    startIndex + ITEMS_PER_PAGE
+    startIndex + ITEMS_PER_PAGE,
   );
 
   const hasFilters =
-    search.trim() !== "" ||
-    status !== "all" ||
-    payment !== "all";
+    search.trim() !== "" || status !== "all" || payment !== "all";
 
   if (loading) {
     return <PurchasesSkeleton />;
@@ -505,9 +479,7 @@ export default function SellerPurchasesPage() {
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className={`h-4 w-4 ${
-                refreshing ? "animate-spin" : ""
-              }`}
+              className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
             >
               <path d="M3 12a9 9 0 0 1 15.4-6.4L21 8" />
               <path d="M21 3v5h-5" />
@@ -529,7 +501,6 @@ export default function SellerPurchasesPage() {
               <path d="M4 7h16l1 14H3L4 7Z" />
               <path d="M8 9V6a4 4 0 0 1 8 0v3" />
             </svg>
-
             Browse Products
           </Link>
         </div>
@@ -540,9 +511,7 @@ export default function SellerPurchasesPage() {
           role="alert"
           className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-5"
         >
-          <p className="text-sm font-medium text-rose-700">
-            {error}
-          </p>
+          <p className="text-sm font-medium text-rose-700">{error}</p>
 
           <button
             type="button"
@@ -562,9 +531,7 @@ export default function SellerPurchasesPage() {
             className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-emerald-200 hover:shadow-md"
           >
             <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-medium text-slate-500">
-                {item.title}
-              </p>
+              <p className="text-sm font-medium text-slate-500">{item.title}</p>
 
               <div
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${item.color}`}
@@ -587,9 +554,7 @@ export default function SellerPurchasesPage() {
               {item.value}
             </h2>
 
-            <p className="mt-1 text-xs text-slate-500">
-              {item.description}
-            </p>
+            <p className="mt-1 text-xs text-slate-500">{item.description}</p>
           </div>
         ))}
       </div>
@@ -705,9 +670,7 @@ export default function SellerPurchasesPage() {
             </div>
 
             <h3 className="mt-5 text-xl font-bold text-slate-900">
-              {hasFilters
-                ? "No matching purchases"
-                : "No purchases yet"}
+              {hasFilters ? "No matching purchases" : "No purchases yet"}
             </h3>
 
             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
@@ -726,10 +689,7 @@ export default function SellerPurchasesPage() {
                   Clear Filters
                 </button>
               ) : (
-                <Link
-                  href="/listings"
-                  className={primaryButton}
-                >
+                <Link href="/listings" className={primaryButton}>
                   Start Shopping
                 </Link>
               )}
@@ -740,8 +700,7 @@ export default function SellerPurchasesPage() {
         {visibleOrders.map((order) => {
           const amount = getAmount(order);
 
-          const listingId =
-            order.listing?._id || order.listingId;
+          const listingId = order.listing?._id || order.listingId;
 
           const reference = order.orderId || order._id;
 
@@ -753,9 +712,7 @@ export default function SellerPurchasesPage() {
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/80 px-5 py-4 sm:px-6">
                 <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2">
                   <div>
-                    <p className="text-xs text-slate-500">
-                      Order ID
-                    </p>
+                    <p className="text-xs text-slate-500">Order ID</p>
 
                     <p
                       title={reference}
@@ -768,9 +725,7 @@ export default function SellerPurchasesPage() {
                   <div className="hidden h-8 w-px bg-slate-200 sm:block" />
 
                   <div>
-                    <p className="text-xs text-slate-500">
-                      Order Date
-                    </p>
+                    <p className="text-xs text-slate-500">Order Date</p>
 
                     <p className="mt-1 text-sm font-semibold text-slate-800">
                       {formatDate(order.createdAt)}
@@ -793,17 +748,14 @@ export default function SellerPurchasesPage() {
                     <p className="mt-2 break-words text-sm text-slate-500">
                       Sold by{" "}
                       <span className="font-semibold text-[#075e46]">
-                        {order.seller?.name ||
-                          "Seller unavailable"}
+                        {order.seller?.name || "Seller unavailable"}
                       </span>
                     </p>
 
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       {order.listing?.condition && (
                         <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">
-                          {formatLabel(
-                            order.listing.condition
-                          )}
+                          {formatLabel(order.listing.condition)}
                         </span>
                       )}
 
@@ -825,9 +777,7 @@ export default function SellerPurchasesPage() {
                     </p>
 
                     <p className="mt-1 text-xl font-bold text-[#075e46]">
-                      {amount !== null
-                        ? formatMoney(amount)
-                        : "N/A"}
+                      {amount !== null ? formatMoney(amount) : "N/A"}
                     </p>
                   </div>
                 </div>
@@ -838,9 +788,7 @@ export default function SellerPurchasesPage() {
                       Payment Status
                     </p>
 
-                    <StatusBadge
-                      status={order.paymentStatus}
-                    />
+                    <StatusBadge status={order.paymentStatus} />
                   </div>
 
                   <div>
@@ -848,9 +796,7 @@ export default function SellerPurchasesPage() {
                       Delivery Status
                     </p>
 
-                    <StatusBadge
-                      status={getDeliveryStatus(order)}
-                    />
+                    <StatusBadge status={getDeliveryStatus(order)} />
                   </div>
 
                   <div>
@@ -867,7 +813,6 @@ export default function SellerPurchasesPage() {
                 <details className="group mt-5 rounded-xl border border-slate-200">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:text-[#075e46]">
                     View Order Details
-
                     <svg
                       viewBox="0 0 24 24"
                       fill="none"
@@ -882,21 +827,13 @@ export default function SellerPurchasesPage() {
                   </summary>
 
                   <div className="grid gap-5 border-t border-slate-100 p-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <DetailItem
-                      label="Full Order ID"
-                      value={reference}
-                    />
+                    <DetailItem label="Full Order ID" value={reference} />
 
-                    <DetailItem
-                      label="Product Name"
-                      value={getTitle(order)}
-                    />
+                    <DetailItem label="Product Name" value={getTitle(order)} />
 
                     <DetailItem
                       label="Seller Name"
-                      value={
-                        order.seller?.name || "Not available"
-                      }
+                      value={order.seller?.name || "Not available"}
                     />
 
                     <DetailItem
@@ -917,9 +854,7 @@ export default function SellerPurchasesPage() {
                     <DetailItem
                       label="Order Amount"
                       value={
-                        amount !== null
-                          ? formatMoney(amount)
-                          : "Not available"
+                        amount !== null ? formatMoney(amount) : "Not available"
                       }
                     />
 
@@ -946,6 +881,26 @@ export default function SellerPurchasesPage() {
                   </div>
                 </details>
 
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <Link
+                    href={`/dashboard/seller/purchases/${order._id}`}
+                    className={primaryButton}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4"
+                    >
+                      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    View Full Details
+                  </Link>
+                </div>
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
                   <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
                     <svg
@@ -958,19 +913,15 @@ export default function SellerPurchasesPage() {
                       <path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z" />
                       <path d="m8 12 3 3 5-6" />
                     </svg>
-
                     Bechedaw Marketplace
                   </div>
 
                   {listingId && order.listing && (
                     <Link
-                      href={`/listings/${encodeURIComponent(
-                        listingId
-                      )}`}
+                      href={`/listings/${encodeURIComponent(listingId)}`}
                       className={secondaryButton}
                     >
                       View Product
-
                       <svg
                         viewBox="0 0 24 24"
                         fill="none"
@@ -994,11 +945,8 @@ export default function SellerPurchasesPage() {
           <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row">
             <p className="text-sm text-slate-500">
               Showing {startIndex + 1}–
-              {Math.min(
-                startIndex + ITEMS_PER_PAGE,
-                filteredOrders.length
-              )}{" "}
-              of {filteredOrders.length} purchases
+              {Math.min(startIndex + ITEMS_PER_PAGE, filteredOrders.length)} of{" "}
+              {filteredOrders.length} purchases
             </p>
 
             <div className="flex items-center gap-3">
