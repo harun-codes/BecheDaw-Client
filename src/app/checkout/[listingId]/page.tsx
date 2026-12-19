@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useState,
-  type FormEvent
-} from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -54,6 +50,15 @@ type CheckoutData = {
   shippingAddress?: ShippingAddress;
 };
 
+type PaymentResponse = {
+  success: boolean;
+  message?: string;
+  checkoutUrl?: string;
+  orderId?: string;
+  sessionId?: string;
+  transactionId?: string;
+};
+
 type ShippingAddress = {
   fullName: string;
   phone: string;
@@ -69,14 +74,13 @@ const emptyAddress: ShippingAddress = {
   address: "",
   city: "",
   district: "",
-  postalCode: ""
+  postalCode: "",
 };
 
 const inputClass =
   "w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#075e46] focus:ring-4 focus:ring-emerald-50 disabled:bg-slate-50 disabled:text-slate-500";
 
-const labelClass =
-  "mb-2 block text-sm font-semibold text-slate-700";
+const labelClass = "mb-2 block text-sm font-semibold text-slate-700";
 
 const cardClass =
   "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7";
@@ -89,7 +93,7 @@ function formatMoney(value: number) {
     style: "currency",
     currency: "BDT",
     minimumFractionDigits: 0,
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   }).format(value);
 }
 
@@ -125,27 +129,22 @@ function CheckoutSkeleton() {
   );
 }
 
-function CheckoutContent({
-  listingId
-}: {
-  listingId: string;
-}) {
-  const [checkout, setCheckout] =
-    useState<CheckoutData | null>(null);
+function CheckoutContent({ listingId }: { listingId: string }) {
+  const [checkout, setCheckout] = useState<CheckoutData | null>(null);
 
-  const [form, setForm] =
-    useState<ShippingAddress>(emptyAddress);
+  const [form, setForm] = useState<ShippingAddress>(emptyAddress);
 
   const [loading, setLoading] = useState(true);
 
   const [submitting, setSubmitting] = useState(false);
 
+  const [paying, setPaying] = useState(false);
+
   const [error, setError] = useState("");
 
   const [confirmed, setConfirmed] = useState(false);
 
-  const [imageFailed, setImageFailed] =
-    useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
 
   const [requestKey, setRequestKey] = useState(0);
 
@@ -155,14 +154,11 @@ function CheckoutContent({
     async function loadCheckout() {
       try {
         const response = await apiRequest<CheckoutData>(
-          `/checkout/${encodeURIComponent(listingId)}`
+          `/checkout/${encodeURIComponent(listingId)}`,
         );
 
         if (!response.success || !response.listing) {
-          throw new Error(
-            response.message ||
-              "Unable to load checkout."
-          );
+          throw new Error(response.message || "Unable to load checkout.");
         }
 
         if (active) {
@@ -174,7 +170,7 @@ function CheckoutContent({
             address: response.buyer.address || "",
             city: "",
             district: "",
-            postalCode: ""
+            postalCode: "",
           });
 
           setError("");
@@ -184,7 +180,7 @@ function CheckoutContent({
           setError(
             error instanceof Error
               ? error.message
-              : "Unable to load checkout information."
+              : "Unable to load checkout information.",
           );
         }
       } finally {
@@ -201,13 +197,10 @@ function CheckoutContent({
     };
   }, [listingId, requestKey]);
 
-  function updateField(
-    field: keyof ShippingAddress,
-    value: string
-  ) {
+  function updateField(field: keyof ShippingAddress, value: string) {
     setForm((previous) => ({
       ...previous,
-      [field]: value
+      [field]: value,
     }));
 
     setError("");
@@ -215,10 +208,7 @@ function CheckoutContent({
   }
 
   function validateAddress() {
-    if (
-      form.fullName.trim().length < 2 ||
-      form.fullName.trim().length > 100
-    ) {
+    if (form.fullName.trim().length < 2 || form.fullName.trim().length > 100) {
       return "Please enter a valid full name.";
     }
 
@@ -232,24 +222,15 @@ function CheckoutContent({
       return "Please enter a valid phone number.";
     }
 
-    if (
-      form.address.trim().length < 5 ||
-      form.address.trim().length > 500
-    ) {
+    if (form.address.trim().length < 5 || form.address.trim().length > 500) {
       return "Please enter your complete shipping address.";
     }
 
-    if (
-      form.city.trim().length < 2 ||
-      form.city.trim().length > 100
-    ) {
+    if (form.city.trim().length < 2 || form.city.trim().length > 100) {
       return "Please enter a valid city.";
     }
 
-    if (
-      form.district.trim().length < 2 ||
-      form.district.trim().length > 100
-    ) {
+    if (form.district.trim().length < 2 || form.district.trim().length > 100) {
       return "Please enter a valid district.";
     }
 
@@ -263,9 +244,7 @@ function CheckoutContent({
     return "";
   }
 
-  async function handleConfirm(
-    event: FormEvent<HTMLFormElement>
-  ) {
+  async function handleConfirm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (submitting || !checkout) return;
@@ -286,7 +265,7 @@ function CheckoutContent({
         {
           method: "POST",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
             shippingAddress: {
@@ -295,35 +274,26 @@ function CheckoutContent({
               address: form.address.trim(),
               city: form.city.trim(),
               district: form.district.trim(),
-              postalCode: form.postalCode.trim()
-            }
-          })
-        }
+              postalCode: form.postalCode.trim(),
+            },
+          }),
+        },
       );
 
-      if (
-        !response.success ||
-        !response.shippingAddress
-      ) {
-        throw new Error(
-          response.message ||
-            "Unable to confirm checkout."
-        );
+      if (!response.success || !response.shippingAddress) {
+        throw new Error(response.message || "Unable to confirm checkout.");
       }
 
-      const previousAmount =
-        checkout.summary.totalAmount;
+      const previousAmount = checkout.summary.totalAmount;
 
       setCheckout(response);
       setForm(response.shippingAddress);
 
-      if (
-        response.summary.totalAmount !== previousAmount
-      ) {
+      if (response.summary.totalAmount !== previousAmount) {
         setConfirmed(false);
 
         setError(
-          "The product price has changed. Please review the updated total and confirm again."
+          "The product price has changed. Please review the updated total and confirm again.",
         );
 
         return;
@@ -334,12 +304,73 @@ function CheckoutContent({
       setError(
         error instanceof Error
           ? error.message
-          : "Unable to confirm shipping information."
+          : "Unable to confirm shipping information.",
       );
     } finally {
       setSubmitting(false);
     }
+
   }
+
+  async function handlePayment() {
+  if (!checkout || !confirmed || paying || submitting) {
+    return;
+  }
+
+  try {
+    setPaying(true);
+    setError("");
+
+    const response = await apiRequest<PaymentResponse>(
+      "/payments/create-checkout-session",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          listingId: checkout.listing._id,
+          shippingAddress: {
+            fullName: form.fullName.trim(),
+            phone: form.phone.trim(),
+            address: form.address.trim(),
+            city: form.city.trim(),
+            district: form.district.trim(),
+            postalCode: form.postalCode.trim()
+          }
+        })
+      }
+    );
+
+    if (!response.success || !response.checkoutUrl) {
+      throw new Error(
+        response.message ||
+          "Unable to initiate Stripe payment."
+      );
+    }
+
+    const paymentUrl = new URL(
+      response.checkoutUrl
+    );
+
+    if (
+      paymentUrl.protocol !== "https:" ||
+      paymentUrl.hostname !== "checkout.stripe.com"
+    ) {
+      throw new Error("Invalid payment redirect URL.");
+    }
+
+    window.location.assign(paymentUrl.href);
+  } catch (error) {
+    setError(
+      error instanceof Error
+        ? error.message
+        : "Unable to initiate payment."
+    );
+
+    setPaying(false);
+  }
+}
 
   if (loading) {
     return <CheckoutSkeleton />;
@@ -364,7 +395,7 @@ function CheckoutContent({
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href={`/login?redirect=${encodeURIComponent(
-                `/checkout/${listingId}`
+                `/checkout/${listingId}`,
               )}`}
               className={primaryButton}
             >
@@ -419,8 +450,7 @@ function CheckoutContent({
             </h1>
 
             <p className="mt-2 text-sm leading-6 text-slate-500">
-              Review your purchase and confirm your
-              delivery information.
+              Review your purchase and confirm your delivery information.
             </p>
           </div>
 
@@ -437,26 +467,19 @@ function CheckoutContent({
               <rect x="5" y="10" width="14" height="11" rx="2" />
               <path d="M8 10V7a4 4 0 0 1 8 0v3" />
             </svg>
-
             Secure Checkout
           </div>
         </div>
 
         <div className="mt-8 rounded-2xl border border-slate-200 bg-white px-4 py-6 shadow-sm sm:px-8">
           <div className="mx-auto flex max-w-2xl items-center justify-between">
-            {[
-              "Product",
-              "Shipping",
-              "Payment"
-            ].map((step, index) => {
+            {["Product", "Shipping", "Payment"].map((step, index) => {
               const currentStep = confirmed ? 2 : 1;
 
               return (
                 <div
                   key={step}
-                  className={`flex items-center ${
-                    index < 2 ? "flex-1" : ""
-                  }`}
+                  className={`flex items-center ${index < 2 ? "flex-1" : ""}`}
                 >
                   <div className="flex flex-col items-center gap-2">
                     <div
@@ -466,9 +489,7 @@ function CheckoutContent({
                           : "bg-slate-100 text-slate-400"
                       }`}
                     >
-                      {index < currentStep
-                        ? "✓"
-                        : index + 1}
+                      {index < currentStep ? "✓" : index + 1}
                     </div>
 
                     <span
@@ -485,9 +506,7 @@ function CheckoutContent({
                   {index < 2 && (
                     <div
                       className={`mx-3 mb-6 h-0.5 flex-1 sm:mx-5 ${
-                        index < currentStep
-                          ? "bg-[#075e46]"
-                          : "bg-slate-200"
+                        index < currentStep ? "bg-[#075e46]" : "bg-slate-200"
                       }`}
                     />
                   )}
@@ -511,8 +530,8 @@ function CheckoutContent({
             role="status"
             className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-700"
           >
-            Shipping information verified successfully.
-            Your payment is still pending.
+            Shipping information verified successfully. Your payment is still
+            pending.
           </div>
         )}
 
@@ -537,9 +556,7 @@ function CheckoutContent({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <span className="text-sm text-slate-400">
-                      No Image
-                    </span>
+                    <span className="text-sm text-slate-400">No Image</span>
                   )}
                 </div>
 
@@ -607,10 +624,7 @@ function CheckoutContent({
 
               <div className="mt-6 grid gap-5 sm:grid-cols-2">
                 <div>
-                  <label
-                    htmlFor="fullName"
-                    className={labelClass}
-                  >
+                  <label htmlFor="fullName" className={labelClass}>
                     Full Name *
                   </label>
 
@@ -622,10 +636,7 @@ function CheckoutContent({
                     disabled={confirmed || submitting}
                     maxLength={100}
                     onChange={(event) =>
-                      updateField(
-                        "fullName",
-                        event.target.value
-                      )
+                      updateField("fullName", event.target.value)
                     }
                     placeholder="Enter your full name"
                     className={inputClass}
@@ -633,10 +644,7 @@ function CheckoutContent({
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="email"
-                    className={labelClass}
-                  >
+                  <label htmlFor="email" className={labelClass}>
                     Email Address
                   </label>
 
@@ -650,10 +658,7 @@ function CheckoutContent({
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="phone"
-                    className={labelClass}
-                  >
+                  <label htmlFor="phone" className={labelClass}>
                     Phone Number *
                   </label>
 
@@ -665,10 +670,7 @@ function CheckoutContent({
                     disabled={confirmed || submitting}
                     maxLength={21}
                     onChange={(event) =>
-                      updateField(
-                        "phone",
-                        event.target.value
-                      )
+                      updateField("phone", event.target.value)
                     }
                     placeholder="017XXXXXXXX"
                     className={inputClass}
@@ -676,10 +678,7 @@ function CheckoutContent({
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="city"
-                    className={labelClass}
-                  >
+                  <label htmlFor="city" className={labelClass}>
                     City / Upazila *
                   </label>
 
@@ -690,10 +689,7 @@ function CheckoutContent({
                     disabled={confirmed || submitting}
                     maxLength={100}
                     onChange={(event) =>
-                      updateField(
-                        "city",
-                        event.target.value
-                      )
+                      updateField("city", event.target.value)
                     }
                     placeholder="Enter your city"
                     className={inputClass}
@@ -701,10 +697,7 @@ function CheckoutContent({
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="district"
-                    className={labelClass}
-                  >
+                  <label htmlFor="district" className={labelClass}>
                     District *
                   </label>
 
@@ -715,10 +708,7 @@ function CheckoutContent({
                     disabled={confirmed || submitting}
                     maxLength={100}
                     onChange={(event) =>
-                      updateField(
-                        "district",
-                        event.target.value
-                      )
+                      updateField("district", event.target.value)
                     }
                     placeholder="Enter your district"
                     className={inputClass}
@@ -726,10 +716,7 @@ function CheckoutContent({
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="postalCode"
-                    className={labelClass}
-                  >
+                  <label htmlFor="postalCode" className={labelClass}>
                     Postal Code
                   </label>
 
@@ -742,10 +729,7 @@ function CheckoutContent({
                     disabled={confirmed || submitting}
                     maxLength={10}
                     onChange={(event) =>
-                      updateField(
-                        "postalCode",
-                        event.target.value
-                      )
+                      updateField("postalCode", event.target.value)
                     }
                     placeholder="5200"
                     className={inputClass}
@@ -753,10 +737,7 @@ function CheckoutContent({
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label
-                    htmlFor="address"
-                    className={labelClass}
-                  >
+                  <label htmlFor="address" className={labelClass}>
                     Full Shipping Address *
                   </label>
 
@@ -768,10 +749,7 @@ function CheckoutContent({
                     disabled={confirmed || submitting}
                     maxLength={500}
                     onChange={(event) =>
-                      updateField(
-                        "address",
-                        event.target.value
-                      )
+                      updateField("address", event.target.value)
                     }
                     placeholder="House, road, village, area and delivery instructions..."
                     className={`${inputClass} resize-y leading-6`}
@@ -793,19 +771,13 @@ function CheckoutContent({
 
               <div className="mt-6 space-y-5">
                 <div className="flex justify-between gap-3 text-sm">
-                  <span className="text-slate-500">
-                    Quantity
-                  </span>
+                  <span className="text-slate-500">Quantity</span>
 
-                  <span className="font-semibold text-slate-800">
-                    1
-                  </span>
+                  <span className="font-semibold text-slate-800">1</span>
                 </div>
 
                 <div className="flex flex-wrap justify-between gap-3 text-sm">
-                  <span className="text-slate-500">
-                    Subtotal
-                  </span>
+                  <span className="text-slate-500">Subtotal</span>
 
                   <span className="font-semibold text-slate-800">
                     {formatMoney(summary.subtotal)}
@@ -813,9 +785,7 @@ function CheckoutContent({
                 </div>
 
                 <div className="flex flex-wrap justify-between gap-3 text-sm">
-                  <span className="text-slate-500">
-                    Shipping Fee
-                  </span>
+                  <span className="text-slate-500">Shipping Fee</span>
 
                   <span className="font-semibold text-emerald-600">
                     {summary.shippingFee === 0
@@ -825,9 +795,7 @@ function CheckoutContent({
                 </div>
 
                 <div className="flex justify-between gap-3 text-sm">
-                  <span className="text-slate-500">
-                    Currency
-                  </span>
+                  <span className="text-slate-500">Currency</span>
 
                   <span className="font-semibold text-slate-800">
                     {summary.currency}
@@ -836,9 +804,7 @@ function CheckoutContent({
 
                 <div className="border-t border-dashed border-slate-200 pt-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="font-bold text-slate-900">
-                      Total
-                    </span>
+                    <span className="font-bold text-slate-900">Total</span>
 
                     <span className="break-words text-2xl font-bold text-[#075e46]">
                       {formatMoney(summary.totalAmount)}
@@ -853,9 +819,7 @@ function CheckoutContent({
                   disabled={submitting}
                   className={`${primaryButton} mt-7 w-full`}
                 >
-                  {submitting
-                    ? "Verifying..."
-                    : "Confirm Shipping Details →"}
+                  {submitting ? "Verifying..." : "Confirm Shipping Details →"}
                 </button>
               ) : (
                 <div className="mt-7">
@@ -867,15 +831,74 @@ function CheckoutContent({
 
                   <button
                     type="button"
-                    disabled
+                    onClick={handlePayment}
+                    disabled={paying || submitting}
                     className={`${primaryButton} w-full`}
                   >
-                    Proceed to Payment
+                    {paying ? (
+                      <>
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          className="h-5 w-5 animate-spin"
+                        >
+                          <circle
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                            className="opacity-25"
+                          />
+
+                          <path
+                            fill="currentColor"
+                            className="opacity-75"
+                            d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4Z"
+                          />
+                        </svg>
+                        Redirecting to Stripe...
+                      </>
+                    ) : (
+                      <>
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="h-5 w-5"
+                        >
+                          <rect x="3" y="5" width="18" height="14" rx="3" />
+
+                          <path d="M3 10h18M7 15h4" />
+                        </svg>
+                        Pay {formatMoney(summary.totalAmount)}
+                      </>
+                    )}
                   </button>
 
-                  <p className="mt-3 text-center text-xs leading-5 text-slate-500">
-                    Online payment is not available yet.
-                  </p>
+                  <div className="mt-4 flex items-center justify-center gap-2">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      className="h-4 w-4 text-slate-400"
+                    >
+                      <rect x="5" y="10" width="14" height="11" rx="2" />
+
+                      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                    </svg>
+
+                    <p className="text-xs text-slate-500">
+                      Secure payment powered by{" "}
+                      <span className="text-sm font-bold text-[#635bff]">
+                        stripe
+                      </span>
+                    </p>
+                  </div>
                 </div>
               )}
 
@@ -926,10 +949,5 @@ export default function CheckoutPage() {
     listingId: string;
   }>();
 
-  return (
-    <CheckoutContent
-      key={listingId}
-      listingId={listingId}
-    />
-  );
+  return <CheckoutContent key={listingId} listingId={listingId} />;
 }
