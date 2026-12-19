@@ -1,18 +1,10 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState
-} from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { usePathname } from "next/navigation";
 
-import {
-  AnimatePresence,
-  motion,
-  MotionConfig
-} from "framer-motion";
+import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 
 import {
   Sparkles,
@@ -22,30 +14,26 @@ import {
   History,
   MessageSquare,
   X,
-  ArrowUpRight
+  ArrowUpRight,
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
 
-import {
-  getAIRecommendations,
-  AssistantError
-} from "@/lib/ai-assistant";
+import { getAIRecommendations, AssistantError } from "@/lib/ai-assistant";
 
 import {
   readChats,
   saveChats,
   addTurn,
   type Chat,
-  type Turn
+  type Turn,
 } from "@/lib/ai-chat-history";
 
 import AIChatHeader from "./ai-chat-header";
+import AIConfirmModal from "./ai-confirm-modal";
 import AIChatInput from "./ai-chat-input";
 
-import AIChatMessage, {
-  type ChatMessage
-} from "./ai-chat-message";
+import AIChatMessage, { type ChatMessage } from "./ai-chat-message";
 
 import AIQuickSuggestions from "./ai-quick-suggestions";
 import AITypingIndicator from "./ai-typing-indicator";
@@ -55,13 +43,13 @@ const hiddenRoutes = [
   "/login",
   "/register",
   "/checkout",
-  "/payment"
+  "/payment",
 ];
 
 const getCurrentTime = () =>
   new Date().toLocaleTimeString("en-US", {
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 
 const createId = () => crypto.randomUUID();
@@ -75,17 +63,12 @@ interface FollowUpSuggestion {
   message: string;
 }
 
-const getFollowUpSuggestions = (
-  lastTurn?: Turn
-): FollowUpSuggestion[] => {
+const getFollowUpSuggestions = (lastTurn?: Turn): FollowUpSuggestion[] => {
   if (!lastTurn) {
     return [];
   }
 
-  const {
-    filters,
-    language
-  } = lastTurn.reply.data;
+  const { filters, language } = lastTurn.reply.data;
 
   const isBangla = language === "bn";
 
@@ -93,105 +76,79 @@ const getFollowUpSuggestions = (
 
   if (filters.location) {
     suggestions.push({
-      label: isBangla
-        ? "সব লোকেশন"
-        : "All locations",
+      label: isBangla ? "সব লোকেশন" : "All locations",
       message: isBangla
         ? "আগের পণ্যটি সব লোকেশনে দেখাও"
-        : "Show the same product in all locations"
+        : "Show the same product in all locations",
     });
   } else {
     suggestions.push({
-      label: isBangla
-        ? "শুধু ঢাকা"
-        : "Only in Dhaka",
-      message: isBangla
-        ? "শুধু ঢাকার মধ্যে দেখাও"
-        : "Only in Dhaka"
+      label: isBangla ? "শুধু ঢাকা" : "Only in Dhaka",
+      message: isBangla ? "শুধু ঢাকার মধ্যে দেখাও" : "Only in Dhaka",
     });
   }
 
-  if (
-    filters.minPrice !== undefined ||
-    filters.maxPrice !== undefined
-  ) {
+  if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
     suggestions.push({
-      label: isBangla
-        ? "বাজেট বাদ দিন"
-        : "Any budget",
+      label: isBangla ? "বাজেট বাদ দিন" : "Any budget",
       message: isBangla
         ? "আগের পণ্যের বাজেটের সীমা বাদ দাও"
-        : "Remove the budget restriction for the same product"
+        : "Remove the budget restriction for the same product",
     });
   } else {
     suggestions.push({
-      label: isBangla
-        ? "৳৪০,০০০ এর মধ্যে"
-        : "Under ৳40,000",
+      label: isBangla ? "৳৪০,০০০ এর মধ্যে" : "Under ৳40,000",
       message: isBangla
         ? "৪০ হাজার টাকার মধ্যে দেখাও"
-        : "Show the same product under 40000 taka"
+        : "Show the same product under 40000 taka",
     });
   }
 
   return suggestions;
 };
 
-function AssistantWindow({
-  storageKey
-}: AssistantWindowProps) {
+function AssistantWindow({ storageKey }: AssistantWindowProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   const [showHistory, setShowHistory] = useState(false);
+  const [confirmType, setConfirmType] = useState<"single" | "all" | null>(null);
 
   const [chats, setChats] = useState<Chat[]>(() =>
-    typeof window === "undefined"
-      ? []
-      : readChats(storageKey)
+    typeof window === "undefined" ? [] : readChats(storageKey),
   );
 
-  const [activeChatId, setActiveChatId] = useState<
-    string | null
-  >(() => chats[0]?.id ?? null);
+  const [activeChatId, setActiveChatId] = useState<string | null>(
+    () => chats[0]?.id ?? null,
+  );
 
   const [isTyping, setIsTyping] = useState(false);
 
-  const [pendingMessage, setPendingMessage] =
-    useState<ChatMessage | null>(null);
-
-  const [errorMessage, setErrorMessage] =
-    useState<ChatMessage | null>(null);
-
-  const [storageWarning, setStorageWarning] =
-    useState(false);
-
-  const messagesContainerRef =
-    useRef<HTMLDivElement>(null);
-
-  const latestMessageRef =
-    useRef<HTMLDivElement>(null);
-
-  const launcherRef =
-    useRef<HTMLButtonElement>(null);
-
-  const requestRef =
-    useRef<AbortController | null>(null);
-
-  const activeChat = chats.find(
-    (chat) => chat.id === activeChatId
+  const [pendingMessage, setPendingMessage] = useState<ChatMessage | null>(
+    null,
   );
+
+  const [errorMessage, setErrorMessage] = useState<ChatMessage | null>(null);
+
+  const [storageWarning, setStorageWarning] = useState(false);
+
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
+
+  const latestMessageRef = useRef<HTMLDivElement>(null);
+
+  const launcherRef = useRef<HTMLButtonElement>(null);
+
+  const requestRef = useRef<AbortController | null>(null);
+
+  const activeChat = chats.find((chat) => chat.id === activeChatId);
 
   const turns = activeChat?.turns ?? [];
 
   const lastTurn = turns[turns.length - 1];
 
-  const suggestions =
-    getFollowUpSuggestions(lastTurn);
+  const suggestions = getFollowUpSuggestions(lastTurn);
 
   const hasConversation =
-    turns.length > 0 ||
-    pendingMessage !== null ||
-    errorMessage !== null;
+    turns.length > 0 || pendingMessage !== null || errorMessage !== null;
 
   useEffect(() => {
     if (!isOpen || showHistory) {
@@ -212,29 +169,21 @@ function AssistantWindow({
       !isTyping &&
       !errorMessage
     ) {
-      const containerRect =
-        container.getBoundingClientRect();
+      const containerRect = container.getBoundingClientRect();
 
-      const messageRect =
-        latest.getBoundingClientRect();
+      const messageRect = latest.getBoundingClientRect();
 
       container.scrollTo({
-        top:
-          container.scrollTop +
-          messageRect.top -
-          containerRect.top -
-          12,
-        behavior: "smooth"
+        top: container.scrollTop + messageRect.top - containerRect.top - 12,
+        behavior: "smooth",
       });
 
       return;
     }
 
     container.scrollTo({
-      top: hasConversation
-        ? container.scrollHeight
-        : 0,
-      behavior: "smooth"
+      top: hasConversation ? container.scrollHeight : 0,
+      behavior: "smooth",
     });
   }, [
     isOpen,
@@ -243,7 +192,7 @@ function AssistantWindow({
     isTyping,
     errorMessage,
     pendingMessage,
-    hasConversation
+    hasConversation,
   ]);
 
   useEffect(() => {
@@ -251,9 +200,7 @@ function AssistantWindow({
       return;
     }
 
-    const handleEscape = (
-      event: KeyboardEvent
-    ) => {
+    const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         if (showHistory) {
           setShowHistory(false);
@@ -265,16 +212,10 @@ function AssistantWindow({
       }
     };
 
-    window.addEventListener(
-      "keydown",
-      handleEscape
-    );
+    window.addEventListener("keydown", handleEscape);
 
     return () => {
-      window.removeEventListener(
-        "keydown",
-        handleEscape
-      );
+      window.removeEventListener("keydown", handleEscape);
     };
   }, [isOpen, showHistory]);
 
@@ -314,30 +255,12 @@ function AssistantWindow({
     setActiveChatId(null);
     setShowHistory(false);
   };
-
   const handleClear = () => {
     if (!hasConversation) {
       return;
     }
 
-    const confirmed = window.confirm(
-      "Delete this conversation and its search history?"
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
-    cancelRequest();
-
-    const remaining = chats.filter(
-      (chat) => chat.id !== activeChatId
-    );
-
-    updateChats(remaining);
-
-    setActiveChatId(null);
-    setShowHistory(false);
+    setConfirmType("single");
   };
 
   const handleClearAll = () => {
@@ -345,37 +268,39 @@ function AssistantWindow({
       return;
     }
 
-    const confirmed = window.confirm(
-      "Delete all saved conversations from this tab?"
-    );
+    setConfirmType("all");
+  };
 
-    if (!confirmed) {
+  const handleConfirmDelete = () => {
+    if (!confirmType) {
       return;
     }
 
     cancelRequest();
 
-    updateChats([]);
+    if (confirmType === "all") {
+      updateChats([]);
+    } else {
+      const remaining = chats.filter((chat) => chat.id !== activeChatId);
+
+      updateChats(remaining);
+    }
 
     setActiveChatId(null);
     setShowHistory(false);
+    setConfirmType(null);
   };
 
   const handleSelectChat = (id: string) => {
     cancelRequest();
 
-    const selected = chats.find(
-      (chat) => chat.id === id
-    );
+    const selected = chats.find((chat) => chat.id === id);
 
     if (!selected) {
       return;
     }
 
-    updateChats([
-      selected,
-      ...chats.filter((chat) => chat.id !== id)
-    ]);
+    updateChats([selected, ...chats.filter((chat) => chat.id !== id)]);
 
     setActiveChatId(id);
     setShowHistory(false);
@@ -384,11 +309,7 @@ function AssistantWindow({
   const handleSend = async (text: string) => {
     const content = text.trim();
 
-    if (
-      !content ||
-      content.length > 500 ||
-      requestRef.current
-    ) {
+    if (!content || content.length > 500 || requestRef.current) {
       return;
     }
 
@@ -404,7 +325,7 @@ function AssistantWindow({
       id: createId(),
       role: "user",
       content,
-      time: questionTime
+      time: questionTime,
     };
 
     setPendingMessage(userMessage);
@@ -420,13 +341,12 @@ function AssistantWindow({
     }, 25000);
 
     try {
-      const previousFilters =
-        lastTurn?.reply.data.filters;
+      const previousFilters = lastTurn?.reply.data.filters;
 
       const result = await getAIRecommendations(
         content,
         controller.signal,
-        previousFilters
+        previousFilters,
       );
 
       if (requestRef.current !== controller) {
@@ -437,14 +357,10 @@ function AssistantWindow({
         id: createId(),
         question: content,
         time: questionTime,
-        reply: result
+        reply: result,
       };
 
-      const nextChats = addTurn(
-        chats,
-        chatId,
-        turn
-      );
+      const nextChats = addTurn(chats, chatId, turn);
 
       updateChats(nextChats);
 
@@ -456,15 +372,11 @@ function AssistantWindow({
         return;
       }
 
-      if (
-        controller.signal.aborted &&
-        !timedOut
-      ) {
+      if (controller.signal.aborted && !timedOut) {
         return;
       }
 
-      const isBangla =
-        /[\u0980-\u09FF]/.test(content);
+      const isBangla = /[\u0980-\u09FF]/.test(content);
 
       const contentText = timedOut
         ? isBangla
@@ -476,9 +388,7 @@ function AssistantWindow({
             ? "সার্ভারের সঙ্গে সংযোগ করা যাচ্ছে না।"
             : "Unable to connect to the shopping assistant.";
 
-      const retryable =
-        !(error instanceof AssistantError) ||
-        error.retryable;
+      const retryable = !(error instanceof AssistantError) || error.retryable;
 
       setErrorMessage({
         id: createId(),
@@ -486,9 +396,7 @@ function AssistantWindow({
         content: contentText,
         time: getCurrentTime(),
         isError: true,
-        ...(retryable
-          ? { retryMessage: content }
-          : {})
+        ...(retryable ? { retryMessage: content } : {}),
       });
     } finally {
       window.clearTimeout(timeout);
@@ -512,28 +420,25 @@ function AssistantWindow({
               initial={{
                 opacity: 0,
                 y: 24,
-                scale: 0.94
+                scale: 0.94,
               }}
               animate={{
                 opacity: 1,
                 y: 0,
-                scale: 1
+                scale: 1,
               }}
               exit={{
                 opacity: 0,
                 y: 18,
-                scale: 0.96
+                scale: 0.96,
               }}
               transition={{
                 duration: 0.25,
-                ease: "easeOut"
+                ease: "easeOut",
               }}
               className="flex h-[680px] max-h-[calc(100dvh-7rem-env(safe-area-inset-bottom))] w-[calc(100vw-2rem)] max-w-[420px] origin-bottom-right flex-col overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-[0_24px_80px_rgba(7,94,70,0.20)]"
             >
-              <AIChatHeader
-                onClose={handleClose}
-                onClear={handleClear}
-              />
+              <AIChatHeader onClose={handleClose} onClear={handleClear} />
 
               <div className="flex shrink-0 items-center justify-between border-b border-slate-100 bg-white px-4 py-2.5">
                 <button
@@ -547,29 +452,18 @@ function AssistantWindow({
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setShowHistory(
-                      (previous) => !previous
-                    )
-                  }
+                  onClick={() => setShowHistory((previous) => !previous)}
                   className="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100"
                 >
-                  {showHistory ? (
-                    <X size={15} />
-                  ) : (
-                    <History size={15} />
-                  )}
+                  {showHistory ? <X size={15} /> : <History size={15} />}
 
-                  {showHistory
-                    ? "Back to chat"
-                    : `History (${chats.length})`}
+                  {showHistory ? "Back to chat" : `History (${chats.length})`}
                 </button>
               </div>
 
               {storageWarning && (
                 <div className="bg-amber-50 px-4 py-2 text-xs text-amber-700">
-                  Chat history could not be saved
-                  on this device.
+                  Chat history could not be saved on this device.
                 </div>
               )}
 
@@ -602,8 +496,7 @@ function AssistantWindow({
                       </p>
 
                       <p className="mt-2 text-xs leading-5 text-slate-500">
-                        Start a conversation to see
-                        your recent searches here.
+                        Start a conversation to see your recent searches here.
                       </p>
                     </div>
                   ) : (
@@ -612,9 +505,7 @@ function AssistantWindow({
                         <button
                           key={chat.id}
                           type="button"
-                          onClick={() =>
-                            handleSelectChat(chat.id)
-                          }
+                          onClick={() => handleSelectChat(chat.id)}
                           className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl border p-4 text-left transition-all hover:border-emerald-300 ${
                             activeChatId === chat.id
                               ? "border-emerald-300 bg-[#e8fff2]"
@@ -648,9 +539,8 @@ function AssistantWindow({
                   )}
 
                   <p className="mt-5 text-center text-[11px] leading-5 text-slate-500">
-                    Recent conversations are saved
-                    in this browser tab.
-                    Prices and availability may change.
+                    Recent conversations are saved in this browser tab. Prices
+                    and availability may change.
                   </p>
                 </div>
               ) : (
@@ -663,22 +553,19 @@ function AssistantWindow({
                       <motion.div
                         initial={{
                           opacity: 0,
-                          y: 10
+                          y: 10,
                         }}
                         animate={{
                           opacity: 1,
-                          y: 0
+                          y: 0,
                         }}
                         transition={{
-                          duration: 0.3
+                          duration: 0.3,
                         }}
                       >
                         <div className="flex flex-col items-center pt-1 text-center">
                           <div className="relative mb-4 flex h-16 w-16 items-center justify-center rounded-[22px] bg-[#e8fff2] text-[#075e46]">
-                            <ShoppingBag
-                              size={31}
-                              strokeWidth={1.7}
-                            />
+                            <ShoppingBag size={31} strokeWidth={1.7} />
 
                             <div className="absolute -right-1 -top-1 flex h-7 w-7 items-center justify-center rounded-full border-[3px] border-[#f7faf8] bg-[#075e46] text-white">
                               <Sparkles size={13} />
@@ -690,9 +577,8 @@ function AssistantWindow({
                           </h3>
 
                           <p className="mt-2 max-w-[290px] text-[13px] leading-5 text-slate-500">
-                            Tell me your budget,
-                            preferred location and
-                            what you are looking for.
+                            Tell me your budget, preferred location and what you
+                            are looking for.
                           </p>
 
                           <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#e8fff2] px-3 py-1.5 text-[11px] font-medium text-[#075e46]">
@@ -702,9 +588,7 @@ function AssistantWindow({
                         </div>
 
                         <AIQuickSuggestions
-                          onSelect={(message) =>
-                            void handleSend(message)
-                          }
+                          onSelect={(message) => void handleSend(message)}
                         />
                       </motion.div>
                     )}
@@ -716,16 +600,13 @@ function AssistantWindow({
                       className="space-y-5"
                     >
                       {turns.map((turn, index) => (
-                        <div
-                          key={turn.id}
-                          className="space-y-4"
-                        >
+                        <div key={turn.id} className="space-y-4">
                           <AIChatMessage
                             message={{
                               id: `${turn.id}-user`,
                               role: "user",
                               content: turn.question,
-                              time: turn.time
+                              time: turn.time,
                             }}
                             onRetry={() => {}}
                             onNavigate={handleClose}
@@ -734,8 +615,7 @@ function AssistantWindow({
 
                           <div
                             ref={
-                              index ===
-                              turns.length - 1
+                              index === turns.length - 1
                                 ? latestMessageRef
                                 : undefined
                             }
@@ -744,14 +624,11 @@ function AssistantWindow({
                               message={{
                                 id: `${turn.id}-assistant`,
                                 role: "assistant",
-                                content:
-                                  turn.reply.message,
+                                content: turn.reply.message,
                                 time: turn.time,
-                                products:
-                                  turn.reply.data.products,
+                                products: turn.reply.data.products,
                                 noResults:
-                                  turn.reply.data
-                                    .products.length === 0
+                                  turn.reply.data.products.length === 0,
                               }}
                               onRetry={() => {}}
                               onNavigate={handleClose}
@@ -770,64 +647,49 @@ function AssistantWindow({
                         />
                       )}
 
-                      {isTyping && (
-                        <AITypingIndicator />
-                      )}
+                      {isTyping && <AITypingIndicator />}
 
                       {errorMessage && (
                         <AIChatMessage
                           message={errorMessage}
-                          onRetry={(message) =>
-                            void handleSend(message)
-                          }
+                          onRetry={(message) => void handleSend(message)}
                           onNavigate={handleClose}
                           disabled={isTyping}
                         />
                       )}
                     </div>
 
-                    {lastTurn &&
-                      !isTyping &&
-                      !errorMessage && (
-                        <div className="mt-5">
-                          <p className="mb-2 text-[11px] font-medium text-slate-500">
-                            {lastTurn.reply.data
-                              .language === "bn"
-                              ? "আরও খুঁজে দেখুন"
-                              : "Refine your search"}
-                          </p>
+                    {lastTurn && !isTyping && !errorMessage && (
+                      <div className="mt-5">
+                        <p className="mb-2 text-[11px] font-medium text-slate-500">
+                          {lastTurn.reply.data.language === "bn"
+                            ? "আরও খুঁজে দেখুন"
+                            : "Refine your search"}
+                        </p>
 
-                          <div className="flex flex-wrap gap-2">
-                            {suggestions.map(
-                              (suggestion) => (
-                                <button
-                                  key={suggestion.label}
-                                  type="button"
-                                  onClick={() =>
-                                    void handleSend(
-                                      suggestion.message
-                                    )
-                                  }
-                                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3 py-2 text-xs font-medium text-[#075e46] transition-colors hover:bg-[#e8fff2]"
-                                >
-                                  {suggestion.label}
+                        <div className="flex flex-wrap gap-2">
+                          {suggestions.map((suggestion) => (
+                            <button
+                              key={suggestion.label}
+                              type="button"
+                              onClick={() =>
+                                void handleSend(suggestion.message)
+                              }
+                              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3 py-2 text-xs font-medium text-[#075e46] transition-colors hover:bg-[#e8fff2]"
+                            >
+                              {suggestion.label}
 
-                                  <ArrowUpRight
-                                    size={12}
-                                  />
-                                </button>
-                              )
-                            )}
-                          </div>
+                              <ArrowUpRight size={12} />
+                            </button>
+                          ))}
                         </div>
-                      )}
+                      </div>
+                    )}
                   </div>
 
                   <AIChatInput
                     key={activeChatId ?? "new-chat"}
-                    onSend={(message) =>
-                      void handleSend(message)
-                    }
+                    onSend={(message) => void handleSend(message)}
                     disabled={isTyping}
                   />
                 </>
@@ -845,47 +707,36 @@ function AssistantWindow({
               : "Open AI shopping assistant"
           }
           aria-expanded={isOpen}
-          aria-controls={
-            isOpen
-              ? "bechedaw-ai-chat"
-              : undefined
-          }
-          onClick={() =>
-            setIsOpen((previous) => !previous)
-          }
+          aria-controls={isOpen ? "bechedaw-ai-chat" : undefined}
+          onClick={() => setIsOpen((previous) => !previous)}
           whileHover={{
-            scale: 1.05
+            scale: 1.05,
           }}
           whileTap={{
-            scale: 0.95
+            scale: 0.95,
           }}
           className={`relative flex h-14 cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#075e46] text-white shadow-[0_8px_30px_rgba(7,94,70,0.30)] transition-colors hover:bg-[#064b39] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#075e46] ${
-            isOpen
-              ? "w-14"
-              : "w-14 sm:w-auto sm:px-5"
+            isOpen ? "w-14" : "w-14 sm:w-auto sm:px-5"
           }`}
         >
-          <AnimatePresence
-            mode="wait"
-            initial={false}
-          >
+          <AnimatePresence mode="wait" initial={false}>
             {isOpen ? (
               <motion.span
                 key="close"
                 initial={{
                   opacity: 0,
-                  rotate: -45
+                  rotate: -45,
                 }}
                 animate={{
                   opacity: 1,
-                  rotate: 0
+                  rotate: 0,
                 }}
                 exit={{
                   opacity: 0,
-                  rotate: 45
+                  rotate: 45,
                 }}
                 transition={{
-                  duration: 0.18
+                  duration: 0.18,
                 }}
               >
                 <ChevronDown size={25} />
@@ -895,25 +746,22 @@ function AssistantWindow({
                 key="open"
                 initial={{
                   opacity: 0,
-                  scale: 0.85
+                  scale: 0.85,
                 }}
                 animate={{
                   opacity: 1,
-                  scale: 1
+                  scale: 1,
                 }}
                 exit={{
                   opacity: 0,
-                  scale: 0.85
+                  scale: 0.85,
                 }}
                 transition={{
-                  duration: 0.18
+                  duration: 0.18,
                 }}
                 className="flex items-center gap-2.5"
               >
-                <Sparkles
-                  size={22}
-                  strokeWidth={1.8}
-                />
+                <Sparkles size={22} strokeWidth={1.8} />
 
                 <span className="hidden text-sm font-semibold sm:inline">
                   Ask AI
@@ -921,8 +769,16 @@ function AssistantWindow({
               </motion.span>
             )}
           </AnimatePresence>
-        </motion.button>
+                </motion.button>
       </div>
+
+      {confirmType && (
+        <AIConfirmModal
+          type={confirmType}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setConfirmType(null)}
+        />
+      )}
     </MotionConfig>
   );
 }
@@ -930,15 +786,10 @@ function AssistantWindow({
 export default function AIShoppingAssistant() {
   const pathname = usePathname();
 
-  const {
-    data: session,
-    isPending
-  } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
 
   const isHidden = hiddenRoutes.some(
-    (route) =>
-      pathname === route ||
-      pathname.startsWith(`${route}/`)
+    (route) => pathname === route || pathname.startsWith(`${route}/`),
   );
 
   if (isHidden || isPending) {
@@ -951,10 +802,5 @@ export default function AIShoppingAssistant() {
     ? `bechedaw-ai-v1-user-${userId}`
     : "bechedaw-ai-v1-guest";
 
-  return (
-    <AssistantWindow
-      key={storageKey}
-      storageKey={storageKey}
-    />
-  );
+  return <AssistantWindow key={storageKey} storageKey={storageKey} />;
 }

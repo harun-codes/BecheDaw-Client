@@ -12,8 +12,8 @@ interface AIQuickSuggestionsProps {
 
 const suggestions = [
   {
-    title: "Laptops under ৳40,000",
-    message: "Show me laptops under 40000 taka",
+    title: "Dell laptops under ৳40,000",
+    message: "Show me Dell laptop under 40000 taka",
     icon: Laptop
   },
   {
@@ -38,7 +38,7 @@ export default function AIQuickSuggestions({
 }: AIQuickSuggestionsProps) {
   return (
     <div className="mt-6">
-      <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+      <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
         Try asking
       </p>
 
@@ -51,14 +51,14 @@ export default function AIQuickSuggestions({
               key={item.title}
               type="button"
               onClick={() => onSelect(item.message)}
-              className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 text-left transition-all duration-200 hover:border-emerald-300 hover:bg-[#e8fff2] hover:shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-emerald-950"
+              className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 text-left transition-all duration-200 hover:border-emerald-300 hover:bg-[#e8fff2] hover:shadow-sm"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#e8fff2] text-[#075e46] transition-colors group-hover:bg-white dark:bg-emerald-950 dark:text-emerald-300">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#e8fff2] text-[#075e46] transition-colors group-hover:bg-white">
                   <Icon size={17} />
                 </div>
 
-                <span className="text-[13px] font-medium text-slate-700 dark:text-slate-200">
+                <span className="text-[13px] font-medium text-slate-700">
                   {item.title}
                 </span>
               </div>
