@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -9,6 +8,7 @@ import { AuthProvider } from "@/components/providers/auth-provider";
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import PublicLayout from "@/components/layout/public-layout";
+import AIShoppingAssistant from "@/components/ai/ai-shopping-assistant";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -43,6 +43,8 @@ export default function RootLayout({
           >
             {children}
           </PublicLayout>
+
+          <AIShoppingAssistant />
         </AuthProvider>
       </body>
     </html>
