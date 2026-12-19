@@ -15,11 +15,12 @@ import {
   Undo2,
   ChevronLeft,
   ChevronRight,
-  AlertCircle
+  AlertCircle,
 } from "lucide-react";
 
 import { RoleGuard } from "@/components/auth/role-guard";
 import { apiRequest } from "@/lib/api-client";
+import { confirmModal } from "@/lib/confirm-modal";
 
 type Person = {
   name?: string;
@@ -88,14 +89,11 @@ type RefundResponse = {
   refundStatus?: string;
 };
 
-function money(
-  amount: number | null | undefined,
-  currency = "BDT"
-) {
+function money(amount: number | null | undefined, currency = "BDT") {
   if (amount == null) return "N/A";
 
   return `${currency} ${amount.toLocaleString("en-BD", {
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   })}`;
 }
 
@@ -109,7 +107,7 @@ function date(value?: string) {
   return parsed.toLocaleString("en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
-    timeZone: "Asia/Dhaka"
+    timeZone: "Asia/Dhaka",
   });
 }
 
@@ -125,7 +123,7 @@ function StatusBadge({ status }: { status?: string }) {
     approved: "bg-blue-100 text-blue-700",
     rejected: "bg-red-100 text-red-700",
     completed: "bg-emerald-100 text-emerald-700",
-    cancelled: "bg-slate-100 text-slate-600"
+    cancelled: "bg-slate-100 text-slate-600",
   };
 
   return (
@@ -139,18 +137,10 @@ function StatusBadge({ status }: { status?: string }) {
   );
 }
 
-function DetailsRow({
-  label,
-  value
-}: {
-  label: string;
-  value?: string;
-}) {
+function DetailsRow({ label, value }: { label: string; value?: string }) {
   return (
     <div className="flex flex-col gap-1 border-b border-slate-100 py-3 sm:flex-row sm:justify-between sm:gap-5">
-      <span className="text-sm text-slate-500">
-        {label}
-      </span>
+      <span className="text-sm text-slate-500">{label}</span>
 
       <span className="break-all text-sm font-semibold text-slate-800 sm:max-w-[65%] sm:text-right">
         {value || "N/A"}
@@ -172,8 +162,7 @@ function TransactionsContent() {
   const [query, setQuery] = useState("");
   const [refresh, setRefresh] = useState(0);
 
-  const [selected, setSelected] =
-    useState<Transaction | null>(null);
+  const [selected, setSelected] = useState<Transaction | null>(null);
 
   const [processing, setProcessing] = useState(false);
   const [refundError, setRefundError] = useState("");
@@ -190,11 +179,11 @@ function TransactionsContent() {
           page: String(page),
           limit: "10",
           status,
-          search: query
+          search: query,
         });
 
         const response = await apiRequest<ResponseData>(
-          `/admin/transactions?${params.toString()}`
+          `/admin/transactions?${params.toString()}`,
         );
 
         if (!response.success) {
@@ -209,7 +198,7 @@ function TransactionsContent() {
           setError(
             error instanceof Error
               ? error.message
-              : "Unable to load transactions"
+              : "Unable to load transactions",
           );
         }
       } finally {
@@ -235,15 +224,24 @@ function TransactionsContent() {
 
   async function processRefund() {
     if (!selected || processing) return;
+    const confirmed = await confirmModal({
+      title: selected.stripeRefundId
+        ? "Check Refund Status?"
+        : "Process Stripe Refund?",
 
-    const confirmed = window.confirm(
-      selected.stripeRefundId
-        ? "Check the latest Stripe refund status?"
-        : `Process a full test refund of ${money(
+      message: selected.stripeRefundId
+        ? "Would you like to retrieve the latest refund status from Stripe?"
+        : `Are you sure you want to process a full test refund of ${money(
             selected.amount,
-            selected.currency
-          )}?`
-    );
+            selected.currency,
+          )}? The refund will be submitted to Stripe immediately.`,
+
+      confirmText: selected.stripeRefundId ? "Check Status" : "Yes, Refund",
+
+      cancelText: "Cancel",
+
+      variant: selected.stripeRefundId ? "success" : "danger",
+    });
 
     if (!confirmed) return;
 
@@ -255,8 +253,8 @@ function TransactionsContent() {
       const response = await apiRequest<RefundResponse>(
         `/admin/transactions/${selected._id}/process-refund`,
         {
-          method: "POST"
-        }
+          method: "POST",
+        },
       );
 
       if (!response.success) {
@@ -268,9 +266,7 @@ function TransactionsContent() {
       setRefresh((previous) => previous + 1);
     } catch (error) {
       setRefundError(
-        error instanceof Error
-          ? error.message
-          : "Unable to process refund"
+        error instanceof Error ? error.message : "Unable to process refund",
       );
     } finally {
       setProcessing(false);
@@ -302,11 +298,7 @@ function TransactionsContent() {
           onClick={() => setRefresh((value) => value + 1)}
           className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
         >
-          <RefreshCw
-            size={17}
-            className={loading ? "animate-spin" : ""}
-          />
-
+          <RefreshCw size={17} className={loading ? "animate-spin" : ""} />
           Refresh
         </button>
       </div>
@@ -347,51 +339,42 @@ function TransactionsContent() {
             label: "Total Transactions",
             value: stats.totalTransactions,
             icon: ReceiptText,
-            color: "bg-blue-50 text-blue-700"
+            color: "bg-blue-50 text-blue-700",
           },
           {
             label: "Paid Volume",
-            value: money(
-              stats.totalPaidAmount,
-              stats.currency
-            ),
+            value: money(stats.totalPaidAmount, stats.currency),
             icon: Wallet,
-            color: "bg-emerald-50 text-emerald-700"
+            color: "bg-emerald-50 text-emerald-700",
           },
           {
             label: "Successful Payments",
             value: stats.paidPayments,
             icon: CircleCheck,
-            color: "bg-green-50 text-green-700"
+            color: "bg-green-50 text-green-700",
           },
           {
             label: "Pending Payments",
             value: stats.pendingPayments,
             icon: Clock3,
-            color: "bg-amber-50 text-amber-700"
+            color: "bg-amber-50 text-amber-700",
           },
           {
             label: "Failed Payments",
             value: stats.failedPayments,
             icon: AlertCircle,
-            color: "bg-red-50 text-red-700"
+            color: "bg-red-50 text-red-700",
           },
           {
             label: "Refunded Amount",
-            value: money(
-              stats.totalRefundedAmount,
-              stats.currency
-            ),
+            value: money(stats.totalRefundedAmount, stats.currency),
             icon: Undo2,
-            color: "bg-violet-50 text-violet-700"
-          }
+            color: "bg-violet-50 text-violet-700",
+          },
         ];
 
         return (
-          <section
-            key={stats.currency}
-            className="space-y-3"
-          >
+          <section key={stats.currency} className="space-y-3">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {cards.map((card) => {
                 const Icon = card.icon;
@@ -423,8 +406,8 @@ function TransactionsContent() {
 
             {stats.invalidAmounts > 0 && (
               <p className="text-sm text-amber-700">
-                {stats.invalidAmounts} payment records have
-                invalid amounts and require review.
+                {stats.invalidAmounts} payment records have invalid amounts and
+                require review.
               </p>
             )}
           </section>
@@ -444,10 +427,7 @@ function TransactionsContent() {
           </div>
 
           <div className="flex flex-col gap-3 lg:flex-row">
-            <form
-              onSubmit={handleSearch}
-              className="flex min-w-0 flex-1 gap-2"
-            >
+            <form onSubmit={handleSearch} className="flex min-w-0 flex-1 gap-2">
               <div className="relative min-w-0 flex-1">
                 <Search
                   size={18}
@@ -457,9 +437,7 @@ function TransactionsContent() {
                 <input
                   type="search"
                   value={search}
-                  onChange={(event) =>
-                    setSearch(event.target.value)
-                  }
+                  onChange={(event) => setSearch(event.target.value)}
                   placeholder="Transaction or order ID"
                   aria-label="Search transactions"
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-3 text-sm outline-none focus:border-emerald-600"
@@ -516,10 +494,7 @@ function TransactionsContent() {
           </div>
         ) : transactions.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
-            <ReceiptText
-              size={42}
-              className="text-slate-300"
-            />
+            <ReceiptText size={42} className="text-slate-300" />
 
             <h3 className="mt-4 font-semibold text-slate-800">
               No transactions found
@@ -543,12 +518,9 @@ function TransactionsContent() {
                       "Method",
                       "Status",
                       "Refund",
-                      "Action"
+                      "Action",
                     ].map((heading) => (
-                      <th
-                        key={heading}
-                        className="px-5 py-4 font-semibold"
-                      >
+                      <th key={heading} className="px-5 py-4 font-semibold">
                         {heading}
                       </th>
                     ))}
@@ -557,10 +529,7 @@ function TransactionsContent() {
 
                 <tbody className="divide-y divide-slate-100">
                   {transactions.map((item) => (
-                    <tr
-                      key={item._id}
-                      className="transition hover:bg-slate-50"
-                    >
+                    <tr key={item._id} className="transition hover:bg-slate-50">
                       <td className="px-5 py-4">
                         <p className="font-semibold text-slate-800">
                           {item.transactionId || item._id}
@@ -606,9 +575,7 @@ function TransactionsContent() {
                       </td>
 
                       <td className="px-5 py-4">
-                        <StatusBadge
-                          status={item.refundStatus}
-                        />
+                        <StatusBadge status={item.refundStatus} />
                       </td>
 
                       <td className="px-5 py-4">
@@ -632,10 +599,7 @@ function TransactionsContent() {
 
             <div className="divide-y divide-slate-100 lg:hidden">
               {transactions.map((item) => (
-                <div
-                  key={item._id}
-                  className="space-y-3 p-5"
-                >
+                <div key={item._id} className="space-y-3 p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="break-all text-sm font-bold text-slate-900">
@@ -659,9 +623,7 @@ function TransactionsContent() {
 
                     <p>
                       Seller —{" "}
-                      {item.seller?.businessName ||
-                        item.seller?.name ||
-                        "N/A"}
+                      {item.seller?.businessName || item.seller?.name || "N/A"}
                     </p>
 
                     <p>Method — {item.method}</p>
@@ -743,9 +705,7 @@ function TransactionsContent() {
 
             <div className="p-5">
               <div className="mb-5 rounded-2xl bg-[#075e46] p-6 text-white">
-                <p className="text-sm text-emerald-100">
-                  Transaction Amount
-                </p>
+                <p className="text-sm text-emerald-100">Transaction Amount</p>
 
                 <h3 className="mt-2 text-3xl font-bold">
                   {money(selected.amount, selected.currency)}
@@ -761,58 +721,28 @@ function TransactionsContent() {
                 value={selected.transactionId}
               />
 
-              <DetailsRow
-                label="Order ID"
-                value={selected.orderId}
-              />
+              <DetailsRow label="Order ID" value={selected.orderId} />
 
-              <DetailsRow
-                label="Product"
-                value={selected.listing?.title}
-              />
+              <DetailsRow label="Product" value={selected.listing?.title} />
 
-              <DetailsRow
-                label="Buyer"
-                value={selected.buyer?.name}
-              />
+              <DetailsRow label="Buyer" value={selected.buyer?.name} />
 
-              <DetailsRow
-                label="Buyer Email"
-                value={selected.buyer?.email}
-              />
+              <DetailsRow label="Buyer Email" value={selected.buyer?.email} />
 
               <DetailsRow
                 label="Seller"
-                value={
-                  selected.seller?.businessName ||
-                  selected.seller?.name
-                }
+                value={selected.seller?.businessName || selected.seller?.name}
               />
 
-              <DetailsRow
-                label="Seller Email"
-                value={selected.seller?.email}
-              />
+              <DetailsRow label="Seller Email" value={selected.seller?.email} />
 
-              <DetailsRow
-                label="Payment Method"
-                value={selected.method}
-              />
+              <DetailsRow label="Payment Method" value={selected.method} />
 
-              <DetailsRow
-                label="Order Status"
-                value={selected.order?.status}
-              />
+              <DetailsRow label="Order Status" value={selected.order?.status} />
 
-              <DetailsRow
-                label="Payment Date"
-                value={date(selected.paidAt)}
-              />
+              <DetailsRow label="Payment Date" value={date(selected.paidAt)} />
 
-              <DetailsRow
-                label="Refund Status"
-                value={selected.refundStatus}
-              />
+              <DetailsRow label="Refund Status" value={selected.refundStatus} />
 
               {selected.order?.refundReason && (
                 <DetailsRow
@@ -857,13 +787,54 @@ function TransactionsContent() {
                   {refundError}
                 </div>
               )}
+              {(selected.stripeRefundStatus === "failed" ||
+                selected.stripeRefundStatus === "canceled") && (
+                <div className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4">
+                  <h3 className="font-semibold text-red-800">
+                    Refund Requires Attention
+                  </h3>
+
+                  <p className="mt-2 text-sm text-red-700">
+                    Stripe could not complete this refund. Please review the
+                    transaction in the Stripe Dashboard.
+                  </p>
+                </div>
+              )}
+
+              {selected.stripeRefundStatus === "pending" && (
+                <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                  <h3 className="font-semibold text-amber-800">
+                    Refund Processing
+                  </h3>
+
+                  <p className="mt-2 text-sm text-amber-700">
+                    Stripe is processing this refund. The payment status will
+                    update automatically.
+                  </p>
+                </div>
+              )}
+
+              {selected.stripeRefundStatus === "succeeded" && (
+                <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                  <h3 className="flex items-center gap-2 font-semibold text-emerald-800">
+                    <CircleCheck size={19} />
+                    Refund Completed
+                  </h3>
+
+                  <p className="mt-2 text-sm text-emerald-700">
+                    The full payment has been refunded successfully.
+                  </p>
+                </div>
+              )}
 
               {selected.status === "paid" &&
-                selected.refundStatus === "approved" && (
+                selected.refundStatus === "approved" &&
+                selected.stripeRefundStatus !== "failed" &&
+                selected.stripeRefundStatus !== "canceled" && (
                   <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
                     <p className="mb-3 text-sm text-amber-800">
-                      This refund request has been approved.
-                      Stripe test mode only.
+                      This refund request has been approved. Stripe test mode
+                      only.
                     </p>
 
                     <button
@@ -873,10 +844,7 @@ function TransactionsContent() {
                       className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 py-3 font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
                     >
                       {processing ? (
-                        <RefreshCw
-                          size={18}
-                          className="animate-spin"
-                        />
+                        <RefreshCw size={18} className="animate-spin" />
                       ) : (
                         <Undo2 size={18} />
                       )}
