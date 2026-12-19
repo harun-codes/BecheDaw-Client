@@ -1,5 +1,7 @@
 
 import Link from "next/link";
+import CurrentYear from "./current-year";
+
 
 type SocialName = "facebook" | "instagram" | "linkedin" | "x";
 
@@ -193,7 +195,6 @@ export default function Footer() {
   const contactPhone =
     process.env.NEXT_PUBLIC_CONTACT_PHONE?.trim();
 
-  const currentYear = new Date().getFullYear();
 
   return (
     <footer className="bg-[#102a23] text-white">
@@ -412,7 +413,7 @@ export default function Footer() {
         <div className="mt-10 flex flex-col gap-4 border-t border-white/10 pt-7 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
 
           <p className="text-sm text-slate-400">
-            © {currentYear} Bechedaw.com. All rights reserved.
+            © <CurrentYear /> Bechedaw.com. All rights reserved.
           </p>
 
           <div className="flex flex-wrap justify-center gap-5 text-xs text-slate-400 sm:justify-end">
