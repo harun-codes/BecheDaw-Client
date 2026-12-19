@@ -7,6 +7,8 @@ import "./globals.css";
 
 import { AuthProvider } from "@/components/providers/auth-provider";
 import Navbar from "@/components/layout/navbar";
+import Footer from "@/components/layout/footer";
+import PublicLayout from "@/components/layout/public-layout";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -35,8 +37,12 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <AuthProvider>
-          <Navbar />
-          {children}
+          <PublicLayout
+            navbar={<Navbar />}
+            footer={<Footer />}
+          >
+            {children}
+          </PublicLayout>
         </AuthProvider>
       </body>
     </html>
