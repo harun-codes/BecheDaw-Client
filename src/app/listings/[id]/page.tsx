@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import WishlistButton from "@/components/listings/wishlist-button";
+import ShareProduct from "@/components/listings/share-product";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api"
@@ -657,18 +658,28 @@ function ListingDetailsContent({ listingId }: { listingId: string }) {
                     Sold Out
                   </button>
                 ) : (
-                  <Link
-                    href={`/checkout/${listing._id}`}
-                    className="flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-[#075e46] text-sm font-bold text-white shadow-sm transition hover:bg-[#064936] hover:shadow-md"
-                  >
-                    <Icon name="shopping-bag" className="h-5 w-5" />
-                    Buy Now
-                  </Link>
-                )}
+                  <>
+                    <Link
+                      href={`/checkout/${listing._id}`}
+                      className="flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-[#075e46] text-sm font-bold text-white shadow-sm transition hover:bg-[#064936] hover:shadow-md"
+                    >
+                      <Icon name="shopping-bag" className="h-5 w-5" />
+                      Buy Now
+                    </Link>
 
-                <p className="mt-3 text-center text-xs leading-5 text-gray-500">
-                  Review your order and confirm your shipping details.
-                </p>
+                    <div className="mt-3">
+                      <WishlistButton listingId={listing._id} />
+                    </div>
+                    
+                    <div className="mt-3">
+                      <ShareProduct title={listing.title} />
+                    </div>
+
+                    <p className="mt-3 text-center text-xs leading-5 text-gray-500">
+                      Review your order and confirm your shipping details.
+                    </p>
+                  </>
+                )}
               </div>
             </section>
 
