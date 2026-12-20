@@ -5,6 +5,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 import { AuthProvider } from "@/components/providers/auth-provider";
+import ToastProvider from "@/components/providers/toast-provider";
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import PublicLayout from "@/components/layout/public-layout";
@@ -55,6 +56,8 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <AuthProvider>
+          <ToastProvider />
+
           <Suspense fallback={<LayoutFallback />}>
             <PublicLayout
               navbar={<Navbar />}

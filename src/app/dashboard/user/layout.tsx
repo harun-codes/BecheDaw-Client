@@ -1,16 +1,13 @@
 "use client";
 
-import {
-  Suspense,
-  useState,
-  type ReactNode
-} from "react";
+import { Suspense, useState, type ReactNode } from "react";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { RoleGuard } from "@/components/auth/role-guard";
 import { useAuth } from "@/components/providers/auth-provider";
+import NotificationBell from "@/components/notifications/notification-bell";
 
 const basePath = "/dashboard/user";
 
@@ -27,66 +24,44 @@ type IconName =
   | "close";
 
 const iconPaths: Record<IconName, string[]> = {
-  dashboard: [
-    "M3 3h7v7H3z",
-    "M14 3h7v7h-7z",
-    "M3 14h7v7H3z",
-    "M14 14h7v7h-7z"
-  ],
+  dashboard: ["M3 3h7v7H3z", "M14 3h7v7h-7z", "M3 14h7v7H3z", "M14 14h7v7h-7z"],
 
-  orders: [
-    "M4 8h16l-1 13H5L4 8Z",
-    "M9 8V6a3 3 0 0 1 6 0v2"
-  ],
+  orders: ["M4 8h16l-1 13H5L4 8Z", "M9 8V6a3 3 0 0 1 6 0v2"],
 
   payments: [
     "M5 4h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z",
     "M2 9h20",
     "M6 15h4",
-    "M13 15h2"
+    "M13 15h2",
   ],
 
   heart: [
-    "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"
+    "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z",
   ],
 
   star: [
-    "m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"
+    "m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z",
   ],
 
   store: [
     "M3 9l2-6h14l2 6",
     "M3 9v2a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9",
     "M5 14v7h14V14",
-    "M10 21v-6h4v6"
+    "M10 21v-6h4v6",
   ],
 
-  profile: [
-    "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",
-    "M4 21a8 8 0 0 1 16 0"
-  ],
+  profile: ["M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", "M4 21a8 8 0 0 1 16 0"],
 
-  home: [
-    "m3 10 9-7 9 7",
-    "M5 9v12h14V9",
-    "M9 21v-7h6v7"
-  ],
+  home: ["m3 10 9-7 9 7", "M5 9v12h14V9", "M9 21v-7h6v7"],
 
-  menu: [
-    "M4 6h16",
-    "M4 12h16",
-    "M4 18h16"
-  ],
+  menu: ["M4 6h16", "M4 12h16", "M4 18h16"],
 
-  close: [
-    "m6 6 12 12",
-    "M18 6 6 18"
-  ]
+  close: ["m6 6 12 12", "M18 6 6 18"],
 };
 
 function Icon({
   name,
-  className = "h-5 w-5"
+  className = "h-5 w-5",
 }: {
   name: IconName;
   className?: string;
@@ -121,49 +96,49 @@ const navigation: NavigationItem[] = [
     label: "Overview",
     href: basePath,
     icon: "dashboard",
-    enabled: true
+    enabled: true,
   },
   {
     label: "My Orders",
     href: `${basePath}/orders`,
     icon: "orders",
-    enabled: true
+    enabled: true,
   },
   {
     label: "Payment History",
     href: `${basePath}/payments`,
     icon: "payments",
-    enabled: true
+    enabled: true,
   },
   {
     label: "My Wishlist",
     href: `${basePath}/wishlist`,
     icon: "heart",
-    enabled: true
+    enabled: true,
   },
   {
     label: "My Reviews",
     href: `${basePath}/reviews`,
     icon: "star",
-    enabled: true
+    enabled: true,
   },
   {
     label: "Become a Seller",
     href: `${basePath}/become-seller`,
     icon: "store",
-    enabled: true
+    enabled: true,
   },
   {
     label: "My Profile",
     href: `${basePath}/profile`,
     icon: "profile",
-    enabled: true
-  }
+    enabled: true,
+  },
 ];
 
 function BuyerSidebar({
   pathname,
-  onNavigate
+  onNavigate,
 }: {
   pathname: string;
   onNavigate: () => void;
@@ -177,16 +152,11 @@ function BuyerSidebar({
           className="flex items-center gap-3"
         >
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15">
-            <Icon
-              name="orders"
-              className="h-6 w-6"
-            />
+            <Icon name="orders" className="h-6 w-6" />
           </span>
 
           <div>
-            <p className="text-xl font-extrabold tracking-tight">
-              Bechedaw
-            </p>
+            <p className="text-xl font-extrabold tracking-tight">Bechedaw</p>
 
             <p className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-emerald-100/80">
               Buyer Dashboard
@@ -200,10 +170,7 @@ function BuyerSidebar({
           Marketplace Account
         </p>
 
-        <nav
-          aria-label="Buyer dashboard navigation"
-          className="space-y-2"
-        >
+        <nav aria-label="Buyer dashboard navigation" className="space-y-2">
           {navigation.map((item) => {
             const active =
               item.href === basePath
@@ -220,13 +187,9 @@ function BuyerSidebar({
                 >
                   <Icon name={item.icon} />
 
-                  <span className="flex-1">
-                    {item.label}
-                  </span>
+                  <span className="flex-1">{item.label}</span>
 
-                  <span className="text-[10px]">
-                    Soon
-                  </span>
+                  <span className="text-[10px]">Soon</span>
                 </span>
               );
             }
@@ -245,9 +208,7 @@ function BuyerSidebar({
               >
                 <Icon name={item.icon} />
 
-                <span className="flex-1">
-                  {item.label}
-                </span>
+                <span className="flex-1">{item.label}</span>
               </Link>
             );
           })}
@@ -261,7 +222,6 @@ function BuyerSidebar({
           className="flex items-center gap-3 rounded-xl bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
         >
           <Icon name="home" />
-
           Back to Marketplace
         </Link>
       </div>
@@ -269,11 +229,7 @@ function BuyerSidebar({
   );
 }
 
-function BuyerDashboardShell({
-  children
-}: {
-  children: ReactNode;
-}) {
+function BuyerDashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -295,18 +251,13 @@ function BuyerDashboardShell({
       }
     | undefined;
 
-  const image =
-    profile?.profileImage ||
-    profile?.image ||
-    "";
+  const image = profile?.profileImage || profile?.image || "";
 
   const currentPage =
-    navigation.find(
-      (item) =>
-        item.href === basePath
-          ? pathname === basePath
-          : pathname === item.href ||
-            pathname.startsWith(`${item.href}/`)
+    navigation.find((item) =>
+      item.href === basePath
+        ? pathname === basePath
+        : pathname === item.href || pathname.startsWith(`${item.href}/`),
     )?.label || "Buyer Dashboard";
 
   return (
@@ -397,6 +348,9 @@ function BuyerDashboardShell({
                 </p>
               </div>
             </Link>
+            <div className="shrink-0">
+              <NotificationBell />
+            </div>
           </header>
 
           <main className="mx-auto w-full max-w-[1500px] p-4 sm:p-6 lg:p-8">
@@ -409,7 +363,7 @@ function BuyerDashboardShell({
 }
 
 export default function BuyerDashboardLayout({
-  children
+  children,
 }: {
   children: ReactNode;
 }) {
@@ -424,9 +378,7 @@ export default function BuyerDashboardLayout({
           </div>
         }
       >
-        <BuyerDashboardShell>
-          {children}
-        </BuyerDashboardShell>
+        <BuyerDashboardShell>{children}</BuyerDashboardShell>
       </Suspense>
     </RoleGuard>
   );

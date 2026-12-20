@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -7,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { RoleGuard } from "@/components/auth/role-guard";
 import { useAuth } from "@/components/providers/auth-provider";
+import NotificationBell from "@/components/notifications/notification-bell";
 
 type IconName =
   | "overview"
@@ -35,67 +35,61 @@ const navigationItems: NavigationItem[] = [
   {
     label: "Overview",
     href: "/dashboard/admin",
-    icon: "overview"
+    icon: "overview",
   },
   {
     label: "Manage Users",
     href: "/dashboard/admin/users",
-    icon: "users"
+    icon: "users",
   },
   {
     label: "Manage Sellers",
     href: "/dashboard/admin/sellers",
-    icon: "sellers"
+    icon: "sellers",
   },
   {
     label: "Manage Listings",
     href: "/dashboard/admin/listings",
-    icon: "listings"
+    icon: "listings",
   },
   {
     label: "Manage Categories",
     href: "/dashboard/admin/categories",
-    icon: "categories"
+    icon: "categories",
   },
   {
     label: "Manage Orders",
     href: "/dashboard/admin/orders",
-    icon: "orders"
+    icon: "orders",
   },
   {
     label: "Manage Transactions",
     href: "/dashboard/admin/transactions",
-    icon: "transactions"
+    icon: "transactions",
   },
   {
     label: "Manage Reviews",
     href: "/dashboard/admin/reviews",
-    icon: "reviews"
+    icon: "reviews",
   },
   {
     label: "Profile Settings",
     href: "/dashboard/admin/settings",
-    icon: "menu"
-  }
+    icon: "menu",
+  },
 ];
 
-function isNavigationItemActive(
-  pathname: string,
-  href: string
-): boolean {
+function isNavigationItemActive(pathname: string, href: string): boolean {
   if (href === "/dashboard/admin") {
     return pathname === href;
   }
 
-  return (
-    pathname === href ||
-    pathname.startsWith(`${href}/`)
-  );
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function AdminIcon({
   name,
-  className = "h-5 w-5"
+  className = "h-5 w-5",
 }: {
   name: IconName;
   className?: string;
@@ -199,7 +193,7 @@ function AdminIcon({
 
 function SidebarContent({
   pathname,
-  onNavigate
+  onNavigate,
 }: {
   pathname: string;
   onNavigate: () => void;
@@ -212,9 +206,7 @@ function SidebarContent({
         </div>
 
         <div>
-          <h1 className="text-xl font-bold tracking-tight">
-            Bechedaw
-          </h1>
+          <h1 className="text-xl font-bold tracking-tight">Bechedaw</h1>
 
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-green-100">
             Administration
@@ -233,10 +225,7 @@ function SidebarContent({
         className="flex-1 space-y-1 overflow-y-auto px-4 pb-5"
       >
         {navigationItems.map((item) => {
-          const active = isNavigationItemActive(
-            pathname,
-            item.href
-          );
+          const active = isNavigationItemActive(pathname, item.href);
 
           return (
             <Link
@@ -276,9 +265,7 @@ function SidebarContent({
               <AdminIcon name="overview" className="h-4 w-4" />
             </div>
 
-            <p className="text-xs font-semibold text-white">
-              Admin Workspace
-            </p>
+            <p className="text-xs font-semibold text-white">Admin Workspace</p>
           </div>
 
           <p className="mt-2 text-[11px] leading-5 text-green-100/80">
@@ -294,31 +281,23 @@ function SidebarContent({
   );
 }
 
-function AdminDashboardShell({
-  children
-}: {
-  children: ReactNode;
-}) {
+function AdminDashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "/dashboard/admin";
 
-  const [mobileSidebarOpen, setMobileSidebarOpen] =
-    useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   const { data } = useAuth();
 
   const profile = data?.user as AdminProfile | undefined;
 
-  const adminName =
-    profile?.name?.trim() || "Administrator";
+  const adminName = profile?.name?.trim() || "Administrator";
 
-  const adminEmail =
-    profile?.email || "Admin Account";
+  const adminEmail = profile?.email || "Admin Account";
 
-  const adminInitial =
-    adminName.charAt(0).toUpperCase();
+  const adminInitial = adminName.charAt(0).toUpperCase();
 
   const activeItem = navigationItems.find((item) =>
-    isNavigationItemActive(pathname, item.href)
+    isNavigationItemActive(pathname, item.href),
   );
 
   useEffect(() => {
@@ -346,10 +325,7 @@ function AdminDashboardShell({
     return () => {
       document.body.style.overflow = previousOverflow;
 
-      window.removeEventListener(
-        "keydown",
-        handleKeyDown
-      );
+      window.removeEventListener("keydown", handleKeyDown);
     };
   }, [mobileSidebarOpen]);
 
@@ -360,10 +336,7 @@ function AdminDashboardShell({
   return (
     <div className="flex min-h-screen bg-[#f5f7f5]">
       <aside className="sticky top-0 hidden h-screen w-[270px] shrink-0 lg:block">
-        <SidebarContent
-          pathname={pathname}
-          onNavigate={closeMobileSidebar}
-        />
+        <SidebarContent pathname={pathname} onNavigate={closeMobileSidebar} />
       </aside>
 
       {mobileSidebarOpen && (
@@ -442,13 +415,14 @@ function AdminDashboardShell({
             <span className="hidden rounded-full bg-green-50 px-3 py-1.5 text-xs font-semibold text-[#075e46] md:inline-flex">
               Administrator
             </span>
+            <div className="ml-3 shrink-0">
+              <NotificationBell />
+            </div>
           </div>
         </header>
 
         <main className="w-full flex-1 p-4 sm:p-6 lg:p-8">
-          <div className="mx-auto w-full max-w-[1600px]">
-            {children}
-          </div>
+          <div className="mx-auto w-full max-w-[1600px]">{children}</div>
         </main>
 
         <footer className="border-t border-gray-200 bg-white px-6 py-4">
@@ -465,16 +439,10 @@ function AdminDashboardShell({
   );
 }
 
-export default function AdminLayout({
-  children
-}: {
-  children: ReactNode;
-}) {
+export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <RoleGuard requiredRole="admin">
-      <AdminDashboardShell>
-        {children}
-      </AdminDashboardShell>
+      <AdminDashboardShell>{children}</AdminDashboardShell>
     </RoleGuard>
   );
 }

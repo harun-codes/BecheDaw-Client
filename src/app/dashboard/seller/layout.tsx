@@ -4,14 +4,12 @@ import { useState, type ReactNode } from "react";
 
 import Link from "next/link";
 
-import {
-  usePathname,
-  useRouter
-} from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { RoleGuard } from "@/components/auth/role-guard";
 import { useAuth } from "@/components/providers/auth-provider";
 import { authClient } from "@/lib/auth-client";
+import NotificationBell from "@/components/notifications/notification-bell";
 
 const basePath = "/dashboard/seller";
 
@@ -27,49 +25,49 @@ const navigation: NavigationItem[] = [
     label: "Overview",
     href: basePath,
     icon: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
-    enabled: true
+    enabled: true,
   },
   {
     label: "My Listings",
     href: `${basePath}/listings`,
     icon: "M3 7h18v14H3z M3 7l3-4h12l3 4 M12 7v14",
-    enabled: true
+    enabled: true,
   },
   {
     label: "Create Listing",
     href: `${basePath}/listings/create`,
     icon: "M12 5v14 M5 12h14",
-    enabled: true
+    enabled: true,
   },
   {
     label: "My Sales",
     href: `${basePath}/sales`,
     icon: "M3 3v18h18 M7 14l5-5 4 4 5-7",
-    enabled: true
+    enabled: true,
   },
   {
     label: "My Purchases",
     href: `${basePath}/purchases`,
     icon: "M4 8h16l-1 13H5L4 8z M9 8V6a3 3 0 0 1 6 0v2",
-    enabled: true
+    enabled: true,
   },
   {
     label: "Payment History",
     href: `${basePath}/payments`,
     icon: "M5 4h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z M2 9h20 M6 15h4 M13 15h2",
-    enabled: true
+    enabled: true,
   },
   {
     label: "My Profile",
     href: `${basePath}/profile`,
     icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0",
-    enabled: true
-  }
+    enabled: true,
+  },
 ];
 
 function Icon({
   path,
-  className = "h-5 w-5"
+  className = "h-5 w-5",
 }: {
   path: string;
   className?: string;
@@ -90,11 +88,7 @@ function Icon({
   );
 }
 
-function SellerDashboardShell({
-  children
-}: {
-  children: ReactNode;
-}) {
+function SellerDashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   const router = useRouter();
@@ -122,19 +116,14 @@ function SellerDashboardShell({
       }
     | undefined;
 
-  const image =
-    profile?.profileImage ||
-    profile?.image ||
-    "";
+  const image = profile?.profileImage || profile?.image || "";
 
   const currentPage = [...navigation]
     .sort((a, b) => b.href.length - a.href.length)
-    .find(
-      (item) =>
-        item.href === basePath
-          ? pathname === basePath
-          : pathname === item.href ||
-            pathname.startsWith(`${item.href}/`)
+    .find((item) =>
+      item.href === basePath
+        ? pathname === basePath
+        : pathname === item.href || pathname.startsWith(`${item.href}/`),
     );
 
   async function handleLogout() {
@@ -147,18 +136,14 @@ function SellerDashboardShell({
       const result = await authClient.signOut();
 
       if (result.error) {
-        throw new Error(
-          result.error.message || "Logout failed"
-        );
+        throw new Error(result.error.message || "Logout failed");
       }
 
       router.replace("/login");
       router.refresh();
     } catch (error) {
       setLogoutError(
-        error instanceof Error
-          ? error.message
-          : "Unable to log out"
+        error instanceof Error ? error.message : "Unable to log out",
       );
     } finally {
       setLoggingOut(false);
@@ -179,9 +164,7 @@ function SellerDashboardShell({
             </span>
 
             <div>
-              <h2 className="text-xl font-extrabold">
-                Bechedaw
-              </h2>
+              <h2 className="text-xl font-extrabold">Bechedaw</h2>
 
               <p className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-emerald-100">
                 Seller Dashboard
@@ -199,8 +182,7 @@ function SellerDashboardShell({
           </p>
 
           {navigation.map((item) => {
-            const active =
-              currentPage?.href === item.href;
+            const active = currentPage?.href === item.href;
 
             if (!item.enabled) {
               return (
@@ -211,13 +193,9 @@ function SellerDashboardShell({
                 >
                   <Icon path={item.icon} />
 
-                  <span className="flex-1">
-                    {item.label}
-                  </span>
+                  <span className="flex-1">{item.label}</span>
 
-                  <span className="text-[10px]">
-                    Soon
-                  </span>
+                  <span className="text-[10px]">Soon</span>
                 </div>
               );
             }
@@ -236,9 +214,7 @@ function SellerDashboardShell({
               >
                 <Icon path={item.icon} />
 
-                <span className="flex-1">
-                  {item.label}
-                </span>
+                <span className="flex-1">{item.label}</span>
               </Link>
             );
           })}
@@ -251,7 +227,6 @@ function SellerDashboardShell({
             className="flex items-center gap-3 rounded-xl bg-white/10 px-4 py-3 text-sm font-semibold transition hover:bg-white/20"
           >
             <Icon path="M3 10l9-7 9 7 M5 9v12h14V9 M9 21v-7h6v7" />
-
             Back to Marketplace
           </Link>
 
@@ -267,10 +242,7 @@ function SellerDashboardShell({
           </button>
 
           {logoutError && (
-            <p
-              role="alert"
-              className="px-3 text-xs text-red-200"
-            >
+            <p role="alert" className="px-3 text-xs text-red-200">
               {logoutError}
             </p>
           )}
@@ -361,6 +333,9 @@ function SellerDashboardShell({
                 </p>
               </div>
             </Link>
+            <div className="shrink-0">
+              <NotificationBell />
+            </div>
           </header>
 
           <main className="mx-auto w-full max-w-[1500px] p-4 sm:p-6 lg:p-8">
@@ -373,16 +348,13 @@ function SellerDashboardShell({
 }
 
 export default function SellerDashboardLayout({
-  children
+  children,
 }: {
   children: ReactNode;
 }) {
   return (
     <RoleGuard requiredRole="seller">
-      <SellerDashboardShell>
-        {children}
-      </SellerDashboardShell>
+      <SellerDashboardShell>{children}</SellerDashboardShell>
     </RoleGuard>
   );
 }
-
