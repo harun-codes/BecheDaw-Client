@@ -10,21 +10,22 @@ import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import PublicLayout from "@/components/layout/public-layout";
 import AIShoppingAssistant from "@/components/ai/ai-shopping-assistant";
+import ScrollToTop from "@/components/shared/scroll-to-top";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"]
+  subsets: ["latin"],
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
-  subsets: ["latin"]
+  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
   title: "Bechedaw.com | Community Buy & Sell Marketplace",
   description:
-    "A community marketplace for buying and selling pre-owned goods."
+    "A community marketplace for buying and selling pre-owned goods.",
 };
 
 function LayoutFallback() {
@@ -46,7 +47,7 @@ function LayoutFallback() {
 }
 
 export default function RootLayout({
-  children
+  children,
 }: Readonly<{
   children: ReactNode;
 }>) {
@@ -59,16 +60,17 @@ export default function RootLayout({
           <ToastProvider />
 
           <Suspense fallback={<LayoutFallback />}>
-            <PublicLayout
-              navbar={<Navbar />}
-              footer={<Footer />}
-            >
+            <PublicLayout navbar={<Navbar />} footer={<Footer />}>
               {children}
             </PublicLayout>
           </Suspense>
 
           <Suspense fallback={null}>
             <AIShoppingAssistant />
+          </Suspense>
+
+          <Suspense fallback={null}>
+            <ScrollToTop />
           </Suspense>
         </AuthProvider>
       </body>

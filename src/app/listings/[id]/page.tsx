@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import WishlistButton from "@/components/listings/wishlist-button";
 import ShareProduct from "@/components/listings/share-product";
+import { History, Trash2 } from "lucide-react";
+import { useAuth } from "@/components/providers/auth-provider";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api"
@@ -279,6 +281,191 @@ function RelatedListingCard({ listing }: { listing: Listing }) {
     </article>
   );
 }
+
+function RecentlyViewedProducts({
+  listing
+}: {
+  listing: Listing;
+}) {
+  const { data, isPending, error } = useAuth();
+
+  if (isPending || error) {
+    return null;
+  }
+
+  const accountId = data?.user?.id ?? "guest";
+
+  return (
+    <RecentlyViewedHistory
+      key={`${accountId}-${listing._id}`}
+      listing={listing}
+      storageKey={`bechedaw-recently-viewed-v1-${accountId}`}
+    />
+  );
+}
+
+function RecentlyViewedHistory({
+  listing,
+  storageKey
+}: {
+  listing: Listing;
+  storageKey: string;
+}) {
+  const [products, setProducts] = useState<Listing[]>([]);
+
+  useEffect(() => {
+    let frame = 0;
+
+    try {
+      const stored = sessionStorage.getItem(storageKey);
+
+      let parsed: unknown = [];
+
+      try {
+        parsed = stored ? JSON.parse(stored) : [];
+      } catch {
+        parsed = [];
+      }
+
+      const previous: Listing[] = Array.isArray(parsed)
+        ? parsed.filter(
+            (item: unknown): item is Listing => {
+              if (!item || typeof item !== "object") {
+                return false;
+              }
+
+              const product = item as Partial<Listing>;
+
+              return (
+                typeof product._id === "string" &&
+                /^[a-f\d]{24}$/i.test(product._id) &&
+                typeof product.title === "string" &&
+                typeof product.status === "string" &&
+                typeof product.price === "number" &&
+                Number.isFinite(product.price) &&
+                Array.isArray(product.images) &&
+                product.images.every(
+                  (image) => typeof image === "string"
+                ) &&
+                typeof product.description === "string" &&
+                typeof product.location === "string" &&
+                typeof product.condition === "string" &&
+                typeof product.category?.name === "string"
+              );
+            }
+          )
+        : [];
+
+      const uniqueProducts = Array.from(
+        new Map(
+          previous
+            .filter((item) => item._id !== listing._id)
+            .map((item) => [item._id, item])
+        ).values()
+      ).slice(0, 4);
+
+      frame = window.requestAnimationFrame(() => {
+        setProducts(uniqueProducts);
+      });
+
+      const currentProduct: Listing = {
+        _id: listing._id,
+        title: listing.title,
+        price: Number(listing.price),
+        description: listing.description?.slice(0, 200) ?? "",
+        images: (listing.images ?? [])
+          .slice(0, 1)
+          .map(getImageUrl)
+          .filter(Boolean),
+        location: listing.location ?? "",
+        condition: listing.condition ?? "",
+        category: {
+          name: listing.category?.name ?? "Other"
+        },
+        status: listing.status,
+        isFeatured: Boolean(listing.isFeatured)
+      };
+
+      const updatedHistory = [
+        currentProduct,
+        ...uniqueProducts
+      ].slice(0, 5);
+
+      sessionStorage.setItem(
+        storageKey,
+        JSON.stringify(updatedHistory)
+      );
+    } catch {
+      console.warn("Recently viewed history is unavailable.");
+    }
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+    };
+  }, [listing, storageKey]);
+
+  function clearHistory() {
+    try {
+      sessionStorage.removeItem(storageKey);
+      setProducts([]);
+    } catch {
+      console.warn("Unable to clear browsing history.");
+    }
+  }
+
+  if (!products.length) {
+    return null;
+  }
+
+  return (
+    <section
+      aria-labelledby="recently-viewed-heading"
+      className="mt-12 border-t border-[#e2eee7] pt-10 sm:mt-16 sm:pt-12"
+    >
+      <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#cce8da] bg-[#e8fff2] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#075e46]">
+            <History size={15} />
+            Browsing History
+          </span>
+
+          <h2
+            id="recently-viewed-heading"
+            className="mt-3 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl"
+          >
+            Recently{" "}
+            <span className="text-[#075e46]">
+              Viewed Products
+            </span>
+          </h2>
+
+          <p className="mt-2 text-sm leading-6 text-gray-500">
+            Take another look at products you recently explored.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={clearHistory}
+          className="inline-flex w-fit cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+        >
+          <Trash2 size={16} />
+          Clear History
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {products.map((product) => (
+          <RelatedListingCard
+            key={product._id}
+            listing={product}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 
 function ListingDetailsContent({ listingId }: { listingId: string }) {
   const [listing, setListing] = useState<Listing | null>(null);
@@ -775,6 +962,8 @@ function ListingDetailsContent({ listingId }: { listingId: string }) {
             </div>
           </section>
         )}
+
+        <RecentlyViewedProducts listing={listing} />
       </div>
     </main>
   );
