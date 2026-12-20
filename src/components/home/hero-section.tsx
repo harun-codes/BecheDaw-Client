@@ -1,23 +1,6 @@
 
-import Link from "next/link";
+import HeroActions from "./hero-actions";
 
-function ArrowIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="h-5 w-5"
-      aria-hidden="true"
-    >
-      <path d="M5 12h14" />
-      <path d="m12 5 7 7-7 7" />
-    </svg>
-  );
-}
 
 function SofaIllustration() {
   return (
@@ -345,101 +328,90 @@ const features = [
     description: "Buy and sell pre-owned products more sustainably."
   }
 ];
-
 export default function HeroSection() {
   return (
     <section className="relative isolate overflow-hidden bg-[#f6faf7]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-32 -top-32 h-[400px] w-[400px] rounded-full bg-[#dff3e8]/60 blur-3xl"
+      />
 
-      <div className="pointer-events-none absolute -right-32 -top-32 h-[400px] w-[400px] rounded-full bg-[#dff3e8]/60 blur-3xl" />
-
-      <div className="pointer-events-none absolute -bottom-40 -left-32 h-[400px] w-[400px] rounded-full bg-[#e8fff2] blur-3xl" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-40 -left-32 h-[400px] w-[400px] rounded-full bg-[#e8fff2] blur-3xl"
+      />
 
       <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:px-8 lg:pb-24 lg:pt-20">
-
         <div className="grid items-center gap-12 lg:grid-cols-[1.02fr_.98fr] lg:gap-10">
-
           <div className="max-w-2xl">
-
             <div className="inline-flex items-center gap-2 rounded-full border border-[#075e46]/10 bg-white px-4 py-2 shadow-sm">
-
               <span className="h-2 w-2 rounded-full bg-[#075e46]" />
 
               <span className="text-xs font-bold tracking-wide text-[#075e46] sm:text-sm">
                 YOUR COMMUNITY MARKETPLACE
               </span>
-
             </div>
 
             <h1 className="mt-6 text-[2.65rem] font-extrabold leading-[1.12] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.65rem]">
-
               Good finds deserve{" "}
 
               <span className="text-[#075e46]">
                 a new home.
               </span>
-
             </h1>
 
             <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
-
-              Discover pre-owned products, find great deals and connect with your community. Buy what you need and give quality items another life.
-
+              Discover pre-owned products, find great
+              deals and connect with your community.
+              Buy what you need and give quality items
+              another life.
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-
-              <Link
-                href="/listings"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#075e46] px-7 text-sm font-bold text-white shadow-lg shadow-[#075e46]/15 transition-all hover:-translate-y-0.5 hover:bg-[#064c39] sm:h-13"
-              >
-                Browse Listings
-                <ArrowIcon />
-              </Link>
-
-              <Link
-                href="/register"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-7 text-sm font-bold text-slate-700 transition-all hover:-translate-y-0.5 hover:border-[#075e46] hover:text-[#075e46] sm:h-13"
-              >
-                Start Selling
-                <ArrowIcon />
-              </Link>
-
-            </div>
+            <HeroActions />
 
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-medium text-slate-500 sm:text-sm">
-
               <span className="flex items-center gap-2">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#075e46" strokeWidth="2" className="h-4 w-4" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#075e46"
+                  strokeWidth="2"
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                >
                   <path d="m5 12 4 4L19 6" />
                 </svg>
+
                 Easy to explore
               </span>
 
               <span className="flex items-center gap-2">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#075e46" strokeWidth="2" className="h-4 w-4" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#075e46"
+                  strokeWidth="2"
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                >
                   <path d="m5 12 4 4L19 6" />
                 </svg>
+
                 Simple to use
               </span>
-
             </div>
-
           </div>
 
           <MarketplacePreview />
-
         </div>
 
         <div className="mt-20 border-t border-slate-200/80 pt-8">
-
           <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-
             {features.map((feature) => (
               <div
                 key={feature.title}
                 className="flex items-center gap-4"
               >
-
                 <FeatureIcon type={feature.type} />
 
                 <div>
@@ -451,16 +423,11 @@ export default function HeroSection() {
                     {feature.description}
                   </p>
                 </div>
-
               </div>
             ))}
-
           </div>
-
         </div>
-
       </div>
-
     </section>
   );
 }
