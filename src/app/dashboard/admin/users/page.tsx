@@ -417,7 +417,7 @@ export default function AdminUsersPage() {
             {loading ? (
               <Loading />
             ) : (
-              <div className="overflow-x-auto">
+              <div className="w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
 
                 <table className="w-full min-w-[850px] text-left text-sm">
 

@@ -837,7 +837,7 @@ export default function AdminListingsPage() {
                 </button>
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
                 <table className="w-full min-w-[1050px] text-left text-sm">
                   <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
                     <tr>

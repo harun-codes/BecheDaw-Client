@@ -1832,8 +1832,7 @@ function AdminReviewsContent() {
 
             <>
 
-              <div className="hidden w-full overflow-x-auto lg:block">
-
+<div className="hidden w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain lg:block">
                 <table className="w-full min-w-[1180px] border-collapse text-left">
 
                   <thead className="bg-slate-50">

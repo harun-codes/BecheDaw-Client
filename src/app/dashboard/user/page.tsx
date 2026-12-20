@@ -458,7 +458,7 @@ export default function BuyerDashboardPage() {
                 description="Your recent orders will appear here after you make a purchase."
               />
             ) : (
-              <div className="overflow-x-auto">
+              <div className="w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
                 <table className="w-full min-w-[750px] text-left text-sm">
                   <thead className="bg-[#f7faf8] text-xs uppercase tracking-wide text-slate-500">
                     <tr>

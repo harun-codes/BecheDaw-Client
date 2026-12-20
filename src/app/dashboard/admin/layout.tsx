@@ -375,7 +375,7 @@ function AdminDashboardShell({ children }: { children: ReactNode }) {
       )}
 
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-[76px] shrink-0 items-center border-b border-gray-200 bg-white px-4 shadow-sm sm:px-6 lg:px-8">
+<header className="sticky top-0 z-30 flex h-[76px] w-full min-w-0 shrink-0 items-center border-b border-gray-200 bg-white px-4 shadow-sm sm:px-6 lg:px-8">
           <button
             type="button"
             aria-label="Open navigation"
@@ -420,8 +420,8 @@ function AdminDashboardShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         </header>
-
-        <main className="w-full flex-1 p-4 sm:p-6 lg:p-8">
+        
+<main className="w-full min-w-0 max-w-full flex-1 p-4 sm:p-6 lg:p-8">
           <div className="mx-auto w-full max-w-[1600px]">{children}</div>
         </main>
 

@@ -1549,7 +1549,7 @@ function AdminOrdersContent() {
             </div>
           ) : (
             <>
-              <div className="hidden overflow-x-auto lg:block">
+              <div className="hidden w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain lg:block">
                 <table className="w-full min-w-[1250px] text-left text-sm">
                   <thead className="border-b border-gray-200 bg-gray-50">
                     <tr>

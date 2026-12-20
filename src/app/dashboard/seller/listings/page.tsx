@@ -204,7 +204,7 @@ export default function MyListingsPage() {
       ) : (
         <>
           <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="overflow-x-auto">
+            <div className="w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
               <table className="w-full min-w-[900px] text-left text-sm">
                 <thead className="bg-[#f7faf8] text-xs uppercase tracking-wide text-slate-500">
                   <tr>

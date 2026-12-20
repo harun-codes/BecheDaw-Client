@@ -298,7 +298,7 @@ function BuyerDashboardShell({ children }: { children: ReactNode }) {
         )}
 
         <div className="min-w-0 flex-1">
-          <header className="flex min-h-20 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 py-4 sm:px-7">
+            <header className="flex min-h-20 w-full min-w-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-4 sm:gap-4 sm:px-7">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
@@ -353,7 +353,7 @@ function BuyerDashboardShell({ children }: { children: ReactNode }) {
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-[1500px] p-4 sm:p-6 lg:p-8">
+           <main className="mx-auto w-full min-w-0 max-w-[1500px] p-4 sm:p-6 lg:p-8">
             {children}
           </main>
         </div>

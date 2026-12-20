@@ -104,8 +104,8 @@ function TrendChart({
         Last six months
       </p>
 
-      <div className="mt-6 overflow-x-auto">
-        <div className="flex h-52 min-w-[300px] items-end gap-3">
+      <div className="mt-6 w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
+          <div className="flex h-52 min-w-[300px] items-end gap-2 sm:gap-3">
           {data.map((item) => (
             <div
               key={item.month}
@@ -432,7 +432,7 @@ export default function SellerDashboardPage() {
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
+            <div className="w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
                 <table className="w-full min-w-[750px] text-left text-sm">
                   <thead className="bg-[#f7faf8] text-xs uppercase text-slate-500">
                     <tr>

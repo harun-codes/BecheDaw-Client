@@ -1078,7 +1078,7 @@ export default function PaymentHistory({
               </div>
             ) : (
               <>
-                <div className="hidden overflow-x-auto lg:block">
+               <div className="hidden w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain lg:block">
                   <table className="w-full min-w-[900px] text-left">
                     <thead className="bg-slate-50">
                       <tr className="text-xs font-semibold uppercase tracking-wide text-slate-500">
