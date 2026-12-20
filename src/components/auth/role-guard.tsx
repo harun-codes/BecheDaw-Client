@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, type ReactNode } from "react";
@@ -20,34 +19,48 @@ type RoleGuardProps = {
   children: ReactNode;
 };
 
-function getDashboardPath(user: AuthUser): string {
-  if (user.role === "admin") {
-    return "/dashboard/admin";
-  }
-
-  if (user.role === "user") {
-    return "/dashboard/user";
-  }
-
-  if (user.role === "seller") {
-    return user.sellerStatus === "approved"
-      ? "/dashboard/seller"
-      : "/dashboard/seller/pending";
-  }
-
-  return "/login";
-}
-
-function hasAccess(user: AuthUser, requiredRole: RequiredRole): boolean {
+function hasAccess(
+  user: AuthUser,
+  requiredRole: RequiredRole
+): boolean {
   if (requiredRole === "seller-pending") {
-    return user.role === "seller" && user.sellerStatus !== "approved";
+    return (
+      user.role === "seller" &&
+      user.sellerStatus !== "approved"
+    );
   }
 
   if (requiredRole === "seller") {
-    return user.role === "seller" && user.sellerStatus === "approved";
+    return (
+      user.role === "seller" &&
+      user.sellerStatus === "approved"
+    );
   }
 
   return user.role === requiredRole;
+}
+
+function getRedirectPath(
+  user: AuthUser,
+  requiredRole: RequiredRole
+): string {
+  if (
+    user.role === "seller" &&
+    requiredRole === "seller" &&
+    user.sellerStatus !== "approved"
+  ) {
+    return "/dashboard/seller/pending";
+  }
+
+  if (
+    user.role === "seller" &&
+    requiredRole === "seller-pending" &&
+    user.sellerStatus === "approved"
+  ) {
+    return "/dashboard/seller";
+  }
+
+  return "/unauthorized";
 }
 
 export function RoleGuard({
@@ -63,44 +76,55 @@ export function RoleGuard({
     ? hasAccess(user, requiredRole)
     : false;
 
+  const redirectPath = !user
+    ? "/login"
+    : !allowed
+      ? getRedirectPath(user, requiredRole)
+      : null;
+
   useEffect(() => {
-    if (isPending) {
+    if (isPending || error || !redirectPath) {
       return;
     }
 
-    if (!user) {
-      router.replace("/login");
-      return;
-    }
-
-    if (!allowed) {
-      router.replace(getDashboardPath(user));
-    }
-  }, [
-    isPending,
-    user?.id,
-    user?.role,
-    user?.sellerStatus,
-    allowed,
-    router
-  ]);
+    router.replace(redirectPath);
+  }, [isPending, error, redirectPath, router]);
 
   if (error) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-        <p className="text-sm text-red-600">
-          Unable to verify your authentication session.
-        </p>
+      <main className="flex min-h-screen items-center justify-center bg-[#f7faf8] px-4">
+        <div className="w-full max-w-sm rounded-3xl border border-red-100 bg-white p-8 text-center shadow-sm">
+          <h2 className="text-lg font-bold text-slate-900">
+            Authentication failed
+          </h2>
+
+          <p className="mt-2 text-sm leading-6 text-slate-500">
+            Unable to verify your authentication session.
+            Please try again.
+          </p>
+
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-5 cursor-pointer rounded-xl bg-[#075e46] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#064b39]"
+          >
+            Try Again
+          </button>
+        </div>
       </main>
     );
   }
 
   if (isPending || !user || !allowed) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gray-50">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-[#103f32]" />
-          <p className="text-sm font-medium text-gray-600">
+      <main className="flex min-h-screen items-center justify-center bg-[#f7faf8]">
+        <div
+          role="status"
+          className="flex flex-col items-center gap-4"
+        >
+          <div className="h-11 w-11 animate-spin rounded-full border-4 border-emerald-100 border-t-[#075e46]" />
+
+          <p className="text-sm font-medium text-slate-600">
             Verifying your access...
           </p>
         </div>
