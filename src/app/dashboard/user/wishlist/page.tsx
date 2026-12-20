@@ -1,9 +1,28 @@
-
 "use client";
 
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState
+} from "react";
+
 import Link from "next/link";
+
+import {
+  Heart,
+  RefreshCw,
+  Trash2,
+  LoaderCircle,
+  ArrowRight,
+  X
+} from "lucide-react";
+
 import { apiRequest } from "@/lib/api-client";
+import { showToast } from "@/lib/toast";
+
+import {
+  notifyWishlistChange,
+  useWishlistSync
+} from "@/hooks/use-wishlist-sync";
 
 import {
   type WishlistItem,
@@ -21,44 +40,73 @@ type WishlistResponse = {
   success: boolean;
   count: number;
   items: WishlistItem[];
+  message?: string;
 };
 
 export default function WishlistPage() {
-  const [items, setItems] = useState<WishlistItem[]>([]);
+  const [items, setItems] = useState<
+    WishlistItem[]
+  >([]);
+
   const [loading, setLoading] = useState(true);
+
   const [error, setError] = useState("");
-  const [feedback, setFeedback] = useState("");
-  const [actionError, setActionError] = useState("");
-  const [removing, setRemoving] = useState("");
-  const [selected, setSelected] = useState<WishlistItem | null>(null);
-  const [requestKey, setRequestKey] = useState(0);
+
+  const [actionError, setActionError] =
+    useState("");
+
+  const [removing, setRemoving] =
+    useState("");
+
+  const [selected, setSelected] =
+    useState<WishlistItem | null>(null);
+
+  const [requestKey, setRequestKey] =
+    useState(0);
+
+  useWishlistSync(setRequestKey);
 
   useEffect(() => {
     const controller = new AbortController();
 
     async function loadWishlist() {
       try {
-        const result = await apiRequest<WishlistResponse>(
-          "/buyer/wishlist",
-          { signal: controller.signal }
-        );
+        const result =
+          await apiRequest<WishlistResponse>(
+            "/buyer/wishlist",
+            {
+              method: "GET",
+              cache: "no-store",
+              signal: controller.signal
+            }
+          );
 
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted) {
+          return;
+        }
 
-        if (!result.success) {
-          throw new Error("Unable to load wishlist");
+        if (
+          !result.success ||
+          !Array.isArray(result.items)
+        ) {
+          throw new Error(
+            result.message ||
+              "Unable to load wishlist."
+          );
         }
 
         setItems(result.items);
         setError("");
-      } catch (err) {
-        if (!controller.signal.aborted) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Unable to load wishlist"
-          );
+      } catch (error) {
+        if (controller.signal.aborted) {
+          return;
         }
+
+        setError(
+          error instanceof Error
+            ? error.message
+            : "Unable to load wishlist."
+        );
       } finally {
         if (!controller.signal.aborted) {
           setLoading(false);
@@ -68,81 +116,157 @@ export default function WishlistPage() {
 
     void loadWishlist();
 
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+    };
   }, [requestKey]);
 
+  useEffect(() => {
+    if (!selected) {
+      return;
+    }
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape" && !removing) {
+        setSelected(null);
+        setActionError("");
+      }
+    }
+
+    document.addEventListener(
+      "keydown",
+      handleEscape
+    );
+
+    return () => {
+      document.removeEventListener(
+        "keydown",
+        handleEscape
+      );
+    };
+  }, [selected, removing]);
+
   function refresh() {
+    if (loading || removing) {
+      return;
+    }
+
     setLoading(true);
     setError("");
-    setRequestKey((value) => value + 1);
+
+    setRequestKey(
+      (previous) => previous + 1
+    );
+  }
+
+  function openRemoveModal(item: WishlistItem) {
+    setSelected(item);
+    setActionError("");
+  }
+
+  function closeRemoveModal() {
+    if (removing) {
+      return;
+    }
+
+    setSelected(null);
+    setActionError("");
   }
 
   async function removeItem() {
-    if (!selected || removing) return;
+    if (!selected || removing) {
+      return;
+    }
 
     const listingId = selected.listingId;
 
     setRemoving(listingId);
     setActionError("");
-    setFeedback("");
 
     try {
-      const result = await apiRequest<{ success: boolean }>(
+      const result = await apiRequest<{
+        success: boolean;
+        saved?: boolean;
+        message?: string;
+      }>(
         `/buyer/wishlist/${listingId}`,
-        { method: "DELETE" }
+        {
+          method: "DELETE"
+        }
       );
 
-      if (!result.success) {
-        throw new Error("Unable to remove product");
+      if (!result.success || result.saved === true) {
+        throw new Error(
+          result.message ||
+            "Unable to remove product."
+        );
       }
 
       setItems((current) =>
-        current.filter((item) => item.listingId !== listingId)
+        current.filter(
+          (item) => item.listingId !== listingId
+        )
       );
 
       setSelected(null);
-      setFeedback("Product removed from your wishlist.");
-    } catch (err) {
-      setActionError(
-        err instanceof Error
-          ? err.message
-          : "Unable to remove product"
+
+      notifyWishlistChange();
+
+      showToast.success(
+        "Removed from wishlist",
+        "Product removed successfully."
       );
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Unable to remove product.";
+
+      setActionError(message);
+
+      showToast.error(message);
     } finally {
       setRemoving("");
     }
   }
 
   return (
-    <div className="space-y-6">
-
+    <div className="min-w-0 space-y-6">
       <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <span className="text-xs font-bold uppercase tracking-widest text-[#075e46]">
           Saved Products
         </span>
 
-        <h2 className="mt-3 text-3xl font-extrabold text-slate-900">
+        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">
           My Wishlist
-        </h2>
+        </h1>
 
         <p className="mt-2 text-sm leading-6 text-slate-600">
-          Keep your favorite marketplace products in one place.
+          Keep your favorite marketplace products
+          in one place.
         </p>
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5">
-
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-50 text-2xl text-rose-600">
-            ♡
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+            <Heart
+              className="h-6 w-6"
+              fill="currentColor"
+            />
           </span>
 
           <div>
-            <p className="text-xl font-extrabold text-slate-900">
-              {loading || error ? "—" : items.length}
+            <p
+              aria-live="polite"
+              className="text-2xl font-extrabold text-slate-900"
+            >
+              {loading || error
+                ? "—"
+                : items.length}
             </p>
 
-            <p className="text-xs text-slate-500">
+            <p className="text-xs font-medium text-slate-500">
               Saved Products
             </p>
           </div>
@@ -152,73 +276,99 @@ export default function WishlistPage() {
           type="button"
           onClick={refresh}
           disabled={loading || Boolean(removing)}
-          className={secondaryButton}
+          className={`${secondaryButton} inline-flex cursor-pointer items-center gap-2`}
         >
+          <RefreshCw
+            className={`h-4 w-4 ${
+              loading ? "animate-spin" : ""
+            }`}
+          />
+
           Refresh
         </button>
       </div>
 
-      {feedback && (
-        <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-          {feedback}
-        </div>
-      )}
-
       {loading ? (
         <LoadingState />
       ) : error ? (
-        <ErrorState message={error} retry={refresh} />
-      ) : items.length === 0 ? (
-        <EmptyState
-          title="Your Wishlist Is Empty"
-          description="Explore the marketplace and save products you would like to purchase later."
+        <ErrorState
+          message={error}
+          retry={refresh}
         />
+      ) : items.length === 0 ? (
+        <div className="space-y-5">
+          <EmptyState
+            title="Your Wishlist Is Empty"
+            description="Explore the marketplace and save products you would like to purchase later."
+          />
+
+          <div className="flex justify-center">
+            <Link
+              href="/listings"
+              className={`${primaryButton} inline-flex items-center justify-center gap-2`}
+            >
+              Explore Listings
+
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid min-w-0 gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((item) => {
             const listing = item.listing;
 
             const available =
               Boolean(listing) &&
-              ["active", "approved"].includes(listing?.status || "") &&
+              ["active", "approved"].includes(
+                listing?.status || ""
+              ) &&
               !listing?.adminRemoved;
 
             return (
               <article
                 key={item._id}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-[#075e46]/30 hover:shadow-lg"
+                className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#075e46]/30 hover:shadow-lg"
               >
-
                 <div className="relative">
                   <ProductImage
-                    listing={available ? listing : undefined}
+                    listing={
+                      available
+                        ? listing
+                        : undefined
+                    }
                     className="h-44 w-full rounded-none sm:h-48"
                   />
 
                   <button
                     type="button"
                     aria-label="Remove from wishlist"
-                    onClick={() => {
-                      setSelected(item);
-                      setActionError("");
-                    }}
-                    className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl text-rose-600 shadow-md transition hover:bg-rose-50"
+                    onClick={() =>
+                      openRemoveModal(item)
+                    }
+                    className="absolute top-3 right-3 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-rose-600 shadow-md transition hover:scale-105 hover:bg-rose-50"
                   >
-                    ♥
+                    <Heart
+                      className="h-5 w-5"
+                      fill="currentColor"
+                    />
                   </button>
                 </div>
 
-                <div className="flex flex-1 flex-col p-4">
-
-                  <span className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${
-                    available
-                      ? "bg-[#e8fff2] text-[#075e46]"
-                      : "bg-slate-100 text-slate-600"
-                  }`}>
-                    {available ? "Available" : "Unavailable"}
+                <div className="flex min-w-0 flex-1 flex-col p-5">
+                  <span
+                    className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${
+                      available
+                        ? "bg-[#e8fff2] text-[#075e46]"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {available
+                      ? "Available"
+                      : "Unavailable"}
                   </span>
 
-                  <h3 className="mt-3 line-clamp-2 font-bold text-slate-900">
+                  <h3 className="mt-3 line-clamp-2 font-bold break-words text-slate-900">
                     {available
                       ? listing?.title
                       : "Listing no longer available"}
@@ -230,36 +380,46 @@ export default function WishlistPage() {
                         {money(listing?.price)}
                       </p>
 
-                      <p className="mt-2 text-xs capitalize text-slate-600">
-                        {listing?.condition?.replace(/-/g, " ")}
+                      <p className="mt-2 text-xs leading-5 capitalize text-slate-600">
+                        {listing?.condition?.replace(
+                          /-/g,
+                          " "
+                        )}
+
                         {" · "}
-                        {listing?.location || "Location unavailable"}
+
+                        {listing?.location ||
+                          "Location unavailable"}
                       </p>
                     </>
                   )}
 
                   <p className="mt-3 text-xs text-slate-500">
-                    Saved on {formatDate(item.createdAt)}
+                    Saved on{" "}
+                    {formatDate(item.createdAt)}
                   </p>
 
                   <div className="mt-auto space-y-2 pt-5">
                     {available && (
                       <Link
                         href={`/listings/${item.listingId}`}
-                        className={`${primaryButton} w-full`}
+                        className={`${primaryButton} flex w-full items-center justify-center gap-2`}
                       >
                         View Details
+
+                        <ArrowRight className="h-4 w-4" />
                       </Link>
                     )}
 
                     <button
                       type="button"
-                      onClick={() => {
-                        setSelected(item);
-                        setActionError("");
-                      }}
-                      className="w-full rounded-xl border border-red-100 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-100"
+                      onClick={() =>
+                        openRemoveModal(item)
+                      }
+                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-red-100 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-100"
                     >
+                      <Trash2 className="h-4 w-4" />
+
                       Remove
                     </button>
                   </div>
@@ -275,28 +435,49 @@ export default function WishlistPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="remove-wishlist-title"
-          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4"
+          onClick={closeRemoveModal}
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm"
         >
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+          <div
+            onClick={(event) =>
+              event.stopPropagation()
+            }
+            className="relative w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl sm:p-7"
+          >
+            <button
+              type="button"
+              aria-label="Close confirmation"
+              disabled={Boolean(removing)}
+              onClick={closeRemoveModal}
+              className="absolute top-4 right-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            >
+              <X className="h-5 w-5" />
+            </button>
 
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 text-3xl text-rose-600">
-              ♡
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-rose-50">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+                <Trash2 className="h-6 w-6" />
+              </div>
             </div>
 
-            <h3
+            <h2
               id="remove-wishlist-title"
-              className="mt-5 text-center text-xl font-extrabold text-slate-900"
+              className="mt-5 text-center text-xl font-bold tracking-tight text-slate-900"
             >
-              Remove Saved Product?
-            </h3>
+              Remove saved product?
+            </h2>
 
             <p className="mt-3 text-center text-sm leading-6 text-slate-600">
-              This product will be removed from your wishlist.
-              You can save it again later if it is available.
+              This product will be removed from your
+              wishlist. You can save it again later
+              if it is available.
             </p>
 
             {actionError && (
-              <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+              <p
+                role="alert"
+                className="mt-4 rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-700"
+              >
                 {actionError}
               </p>
             )}
@@ -304,8 +485,9 @@ export default function WishlistPage() {
             <div className="mt-6 grid grid-cols-2 gap-3">
               <button
                 type="button"
+                autoFocus
                 disabled={Boolean(removing)}
-                onClick={() => setSelected(null)}
+                onClick={closeRemoveModal}
                 className={secondaryButton}
               >
                 Cancel
@@ -315,9 +497,19 @@ export default function WishlistPage() {
                 type="button"
                 disabled={Boolean(removing)}
                 onClick={() => void removeItem()}
-                className="rounded-xl bg-red-600 px-4 py-3 text-sm font-bold text-white hover:bg-red-700 disabled:opacity-50"
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {removing ? "Removing..." : "Remove"}
+                {removing ? (
+                  <>
+                    <LoaderCircle className="h-4 w-4 animate-spin" />
+                    Removing...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="h-4 w-4" />
+                    Remove
+                  </>
+                )}
               </button>
             </div>
           </div>

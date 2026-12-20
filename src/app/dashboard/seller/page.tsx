@@ -12,6 +12,8 @@ import {
   formatDate,
   secondaryButton
 } from "@/components/buyer/buyer-ui";
+import { ArrowLeft} from "lucide-react";
+import Link from "next/link";
 
 type Statistics = {
   totalListings: number;
@@ -247,8 +249,23 @@ export default function SellerDashboardPage() {
   const stats = data?.statistics;
 
   return (
+    
     <div className="space-y-7">
+
+        <Link
+  href="/"
+  className="inline-flex w-fit min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-base font-semibold text-[#172033] shadow-sm transition-all duration-200 hover:border-emerald-300 hover:bg-[#e8fff2] hover:text-[#075e46]"
+>
+  <ArrowLeft className="h-5 w-5 shrink-0" />
+  <span className="text-base font-semibold">
+    Back to Home
+  </span>
+</Link>
+
+
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#103f32] via-[#075e46] to-[#087457] p-6 text-white shadow-lg sm:p-9">
+        
+        
         <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border border-white/15" />
 
         <div className="relative">
