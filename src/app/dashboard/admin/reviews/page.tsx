@@ -1387,9 +1387,7 @@ function AdminReviewsContent() {
 
           <div>
 
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#43836a]">
-              Administration
-            </p>
+            
 
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#103f32] sm:text-4xl">
               Manage Reviews

@@ -359,9 +359,7 @@ export default function AdminCategoriesPage() {
 
           <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
-              <p className="text-sm font-bold uppercase tracking-widest text-[#43836a]">
-                Administration
-              </p>
+            
 
               <h1 className="mt-2 text-3xl font-bold text-[#103f32]">
                 Manage Categories

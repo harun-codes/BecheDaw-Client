@@ -436,10 +436,7 @@ export default function AdminSellersPage() {
         <div className="mx-auto max-w-7xl">
           <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-center">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-widest text-[#43836a]">
-                Administration
-              </p>
-
+        
               <h1 className="mt-2 text-3xl font-bold text-[#103f32]">
                 Seller Management
               </h1>
